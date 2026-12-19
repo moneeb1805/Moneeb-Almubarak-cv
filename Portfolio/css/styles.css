@@ -966,7 +966,9 @@ a { text-underline-offset: .2em; }
 .site-header .nav-links a.is-active::after { background: #ffd482; box-shadow: none; }
 .site-header .btn-nav { background: #ffd482; color: #14243a; border: 0; }
 .site-header .btn-nav:hover { background: #ffe3a8; }
-.nav-toggle span, .nav-toggle span::before, .nav-toggle span::after { background: #fff !important; }
+.nav-toggle { background: transparent !important; border: 1px solid rgba(255,255,255,.28) !important; border-radius: 999px !important; }
+.nav-toggle span, .nav-toggle span::before, .nav-toggle span::after { background: #fff; }
+.nav-toggle.is-open span { background: transparent; }
 
 /* ===== Hero: visible availability + arched portrait ===== */
 .hero-badge {
@@ -1081,3 +1083,52 @@ html[lang="ar"] .hero h1, html[lang="ar"] .pwheel-title, html[lang="ar"] .sectio
 html[lang="ar"] .hire-stamp { left: auto; right: -42px; }
 html[lang="ar"] .pwheel-tabs, html[lang="ar"] .pwheel-ring { direction: ltr; }
 @media (max-width: 640px) { html[lang="ar"] .hire-stamp { right: -14px; } }
+
+/* Real logos */
+.cert-list li { display: inline-flex; align-items: center; gap: .55rem; }
+.cert-list li img { width: 22px; height: 22px; outline: 0; }
+.skill-chip img { background: #fff; border-radius: 10px; padding: 6px; outline: 0; box-shadow: 0 1px 2px rgba(20,36,58,.08); }
+
+/* ===== Second colour: sky and amber bands ===== */
+#apps, #certifications {
+  border-radius: 40px; margin: clamp(1rem, 3vw, 2rem) clamp(.5rem, 2vw, 1.5rem);
+}
+#apps { background: linear-gradient(160deg, #add0ff 0%, #d9e8ff 100%); }
+#apps .section-title::after { background: #003e8f; }
+#certifications { background: #ffd482; }
+#certifications .section-title::after { background: #14243a; }
+#certifications .section-lead { color: #4f3b15; }
+#certifications .cert-list li { background: #fff; border-color: rgba(79,59,21,.18); }
+.about-highlights > div { background: #fff6e0; border-color: rgba(143,94,1,.18); }
+.about-highlights strong { color: #8f5e01; }
+
+/* ===== Mobile ===== */
+.mobile-nav {
+  inset: 0; padding: 96px 1.5rem 2rem; background: #14243a; gap: 0;
+}
+.mobile-nav a { color: #fff; border-color: rgba(255,255,255,.12); font: 600 1.35rem/1.2 var(--font-display); padding: 1rem .25rem; }
+.mobile-nav a:last-child { margin-top: 1.2rem; border: 0; background: #ffd482; color: #14243a; border-radius: 999px; text-align: center; }
+.site-header { z-index: 1200; }
+#projects.has-wheel .section-row > div { width: 100%; text-align: center; }
+@media (max-width: 640px) {
+  .site-header { inset: 10px 0 auto 0; }
+  .site-header .nav { height: 56px; padding: 0 .35rem 0 .6rem; width: calc(100% - 1rem); }
+  .brand { gap: .5rem; font-size: .74rem; }
+  .brand-mark { width: 32px; height: 32px; }
+  .lang-toggle { padding: .38rem .75rem; font-size: .8rem; margin-inline-end: .35rem; }
+  .nav-toggle { width: 40px; height: 40px; }
+  .hero { min-height: auto; padding-top: calc(56px + 2.2rem); }
+  .hero h1 { font-size: clamp(2.6rem, 12vw, 3.4rem); }
+  .hero-actions { display: grid; gap: .6rem; }
+  .portrait-ring { width: min(72vw, 300px); }
+  .hire-stamp { width: 96px; height: 96px; left: -10px; bottom: 10px; }
+  .hire-stamp text { font-size: 19px; }
+  #projects.has-wheel, #apps, #certifications { border-radius: 28px; margin-inline: .5rem; }
+  .pwheel { --R: 380px; }
+  .pwheel-title { font-size: 2.1rem; }
+  .pwheel-tabs { margin-top: 1.4rem; justify-content: flex-start; }
+  .apps-row { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 1rem .5rem; }
+  .skill-chip span { font-size: .78rem; }
+  .back-to-top { right: .8rem; bottom: .8rem; width: 42px; height: 42px; }
+}
+@media (max-width: 380px) { .brand-line--muted { display: none; } }
