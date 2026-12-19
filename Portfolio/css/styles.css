@@ -929,3 +929,11 @@ html { scrollbar-color: rgba(20,36,58,.28) transparent; caret-color: var(--accen
 a { text-underline-offset: .2em; }
 .section-title { margin-top: .25rem; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* AI certifications */
+.cert-list { display: flex; flex-wrap: wrap; gap: .6rem; }
+.cert-list li {
+  padding: .55rem 1rem; border-radius: 999px;
+  background: rgba(255,255,255,.8); border: 1px solid var(--border);
+  font-family: var(--font-display); font-weight: 600; color: var(--text);
+}
