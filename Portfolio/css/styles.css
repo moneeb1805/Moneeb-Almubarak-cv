@@ -888,8 +888,13 @@ body { background: var(--bg); }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* Arabic signature in Ruqaa */
+@font-palette-values --sand-ink {
+  font-family: "Aref Ruqaa Ink";
+  override-colors: 0 #d4a24c, 1 #ede9e2;
+}
 .hero-ar {
-  font-family: "Aref Ruqaa", serif; font-weight: 700;
+  font-family: "Aref Ruqaa Ink", "Aref Ruqaa", serif; font-weight: 700;
+  font-palette: --sand-ink;
   font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.2;
   color: var(--accent); margin: .1rem 0 .6rem;
   width: fit-content;
