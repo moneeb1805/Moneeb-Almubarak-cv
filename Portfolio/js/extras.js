@@ -84,7 +84,9 @@
     "Visit the project": "زور المشروع",
     "Mustakbal Clean Tech": "مستقبل للتقنية النظيفة", "Corporate Website": "موقع شركة",
     "Website for a solar, storage and grid infrastructure company, with a project lifecycle wheel, rolling counters and a project showcase.": "موقع لشركة بنية تحتية للطاقة الشمسية والتخزين والشبكات، فيه عجلة لمراحل المشروع وعدادات تدور ومعرض للمشاريع.",
-    "Corporate site": "موقع شركة", "Motion": "حركة", "Responsive": "متجاوب",
+    "Corporate site": "موقع شركة",
+    "Co-founder": "شريك مؤسس", "PARTiC · Riyadh": "PARTiC · الرياض", "Present": "الآن",
+    "Co-founding PARTiC, an online marketplace for car parts in Riyadh.": "شريك مؤسس في PARTiC، سوق إلكتروني لقطع غيار السيارات في الرياض.", "Motion": "حركة", "Responsive": "متجاوب",
   };
   const EN = Object.fromEntries(Object.entries(AR).map(([k, v]) => [v, k]));
   const root = document.documentElement;
