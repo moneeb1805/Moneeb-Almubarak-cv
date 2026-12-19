@@ -4,7 +4,7 @@
   const cards = section ? Array.from(section.querySelectorAll(".feature-card")) : [];
   if (!cards.length) return;
 
-  const items = cards.map((card) => ({
+  const read = () => cards.map((card) => ({
     img: card.querySelector("img"),
     title: card.querySelector("h3")?.textContent.trim() || "",
     cat: card.querySelector(".feature-cat")?.textContent.trim() || "",
@@ -12,6 +12,7 @@
     tags: Array.from(card.querySelectorAll(".tag-row span")).map((t) => t.textContent.trim()),
     link: card.querySelector(".card-link"),
   }));
+  let items = read();
 
   const STEP = 22; // degrees between projects on the ring
   const pad = (n) => String(n).padStart(2, "0");
@@ -104,4 +105,9 @@
   section.querySelector(".featured-grid").before(wheel);
   section.classList.add("has-wheel");
   select(0);
+  document.addEventListener("langchange", () => {
+    items = read();
+    tabs.querySelectorAll("button").forEach((b, k) => { b.textContent = items[k].title; });
+    select(current);
+  });
 })();
