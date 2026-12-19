@@ -886,3 +886,11 @@ body { background: var(--bg); }
 *, *::before, *::after { text-shadow: none !important; }
 .brand-mark { box-shadow: none; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Arabic signature in Ruqaa */
+.hero-ar {
+  font-family: "Aref Ruqaa", serif; font-weight: 700;
+  font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.2;
+  color: var(--accent); margin: .1rem 0 .6rem;
+  width: fit-content;
+}
