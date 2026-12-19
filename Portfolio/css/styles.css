@@ -916,3 +916,16 @@ img { outline: 1px solid rgba(20,36,58,.08); outline-offset: -1px; }
 .site-header.is-scrolled { background: rgba(244,247,252,.85); }
 .hero-ar { color: #8f5e01; }
 .btn-outline { color: var(--accent); border-color: var(--border-strong); }
+
+/* impeccable polish: craft floor */
+.feature-card:hover, .private-card:hover { transform: none; }
+.feature-card { box-shadow: 0 1px 2px rgba(20,36,58,.05), 0 8px 24px -12px rgba(20,36,58,.12); }
+.feature-card:hover { border-color: rgba(0,62,143,.35); box-shadow: 0 1px 2px rgba(20,36,58,.06), 0 14px 32px -14px rgba(20,36,58,.22); }
+.tilt::before { display: none; }
+.tilt.is-tilting { transform: none; }
+.btn-primary:hover { transform: none; }
+::selection { background: #ffd482; color: #14243a; }
+html { scrollbar-color: rgba(20,36,58,.28) transparent; caret-color: var(--accent); }
+a { text-underline-offset: .2em; }
+.section-title { margin-top: .25rem; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
