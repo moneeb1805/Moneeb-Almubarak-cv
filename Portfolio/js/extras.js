@@ -82,6 +82,9 @@
     "Open to software engineering roles and collaborations on full-stack products, AI-enabled systems, and applied engineering software.": "متاح لوظائف هندسة البرمجيات وللتعاون في منتجات فول ستاك وأنظمة ذكاء اصطناعي وبرمجيات هندسية تطبيقية.",
     "Moneeb Al Mubarak. All rights reserved.": "منيب المبارك. جميع الحقوق محفوظة.",
     "Visit the project": "زور المشروع",
+    "Mustakbal Clean Tech": "مستقبل للتقنية النظيفة", "Corporate Website": "موقع شركة",
+    "Website for a solar, storage and grid infrastructure company, with a project lifecycle wheel, rolling counters and a project showcase.": "موقع لشركة بنية تحتية للطاقة الشمسية والتخزين والشبكات، فيه عجلة لمراحل المشروع وعدادات تدور ومعرض للمشاريع.",
+    "Corporate site": "موقع شركة", "Motion": "حركة", "Responsive": "متجاوب",
   };
   const EN = Object.fromEntries(Object.entries(AR).map(([k, v]) => [v, k]));
   const root = document.documentElement;
