@@ -23,24 +23,12 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicons/favicon-32.png" />
   <link rel="apple-touch-icon" href="assets/favicons/apple-touch-icon.png" />
 
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" />
   <link rel="stylesheet" href="css/fonts.css" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body class="is-loading">
-  <div id="loader" class="loader" role="status" aria-live="polite" aria-label="Loading portfolio">
-    <div class="loader-inner">
-      <div class="loader-mark" aria-hidden="true">M</div>
-      <div class="loader-bar" aria-hidden="true"><span></span></div>
-    </div>
-  </div>
-
-  <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
-  <div class="bg-aurora" aria-hidden="true">
-    <span class="aurora-blob aurora-blob--1"></span>
-    <span class="aurora-blob aurora-blob--2"></span>
-    <span class="aurora-blob aurora-blob--3"></span>
-  </div>
-  <div class="bg-grid" aria-hidden="true"></div>
+<body>
 
   <header class="site-header">
     <div class="container nav">
@@ -90,28 +78,18 @@
   <main id="top">
     <!-- HERO -->
     <section class="hero" aria-label="Introduction">
-      <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
       <div class="container hero-grid">
         <div class="hero-copy reveal">
-          <p class="hero-badge"><span class="pulse-dot" aria-hidden="true"></span> Available for new projects · Riyadh</p>
+          <p class="hero-badge">Available for new projects · Riyadh</p>
           <p class="hero-hi">Hi, I'm</p>
           <h1 class="gradient-text">Moneeb Al Mubarak</h1>
-          <p class="hero-role">SOFTWARE ENGINEER | FULL-STACK DEVELOPER</p>
-          <p class="hero-rotator" aria-live="polite">
-            I build
-            <span class="rotator" id="role-rotator">
-              <span class="rotator-item is-active">full-stack platforms</span>
-              <span class="rotator-item">AI-powered assistants</span>
-              <span class="rotator-item">real-time systems</span>
-              <span class="rotator-item">mobile applications</span>
-              <span class="rotator-item">XR &amp; digital twin tools</span>
-            </span>
-          </p>
+          <p class="hero-role">Software engineer, full-stack</p>
+          <p class="hero-rotator">I build full-stack platforms, AI assistants, real-time systems, mobile apps, and XR tools.</p>
           <p class="hero-intro">
             5+ years turning ideas into shipped software — from Laravel and modern JavaScript platforms to AI integration, real-time messaging, mobile apps, and engineering tools.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#projects">View My Work <span aria-hidden="true">→</span></a>
+            <a class="btn btn-primary" href="#projects">See my projects</a>
             <a class="btn btn-outline" href="#contact">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16v12H4V6Zm0 0 8 7 8-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
               Contact Me
@@ -135,9 +113,6 @@
 
         <div class="hero-visual reveal reveal-delay-2">
           <div class="portrait-stage">
-            <div class="portrait-glow" aria-hidden="true"></div>
-            <div class="portrait-orbit" aria-hidden="true"></div>
-            <div class="portrait-orbit portrait-orbit--2" aria-hidden="true"></div>
             <div class="portrait-ring">
               <img
                 id="profile-image"
@@ -150,29 +125,6 @@
               />
               <div id="portrait-fallback" class="portrait-fallback" aria-hidden="true"><span>MA</span></div>
             </div>
-            <aside class="hero-chips" aria-label="Focus areas">
-              <div class="hero-chip">
-                <span class="chip-icon" aria-hidden="true">◇</span>
-                <div>
-                  <strong>Clean Code</strong>
-                  <span>Scalable Solutions</span>
-                </div>
-              </div>
-              <div class="hero-chip">
-                <span class="chip-icon" aria-hidden="true">⚡</span>
-                <div>
-                  <strong>Performance</strong>
-                  <span>Optimization</span>
-                </div>
-              </div>
-              <div class="hero-chip">
-                <span class="chip-icon" aria-hidden="true">◎</span>
-                <div>
-                  <strong>AI Integration</strong>
-                  <span>Real-time Systems</span>
-                </div>
-              </div>
-            </aside>
           </div>
         </div>
       </div>
