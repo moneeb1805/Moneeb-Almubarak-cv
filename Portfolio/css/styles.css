@@ -1081,3 +1081,8 @@ html[lang="ar"] .hero h1, html[lang="ar"] .pwheel-title, html[lang="ar"] .sectio
 html[lang="ar"] .hire-stamp { left: auto; right: -42px; }
 html[lang="ar"] .pwheel-tabs, html[lang="ar"] .pwheel-ring { direction: ltr; }
 @media (max-width: 640px) { html[lang="ar"] .hire-stamp { right: -14px; } }
+
+/* Real logos */
+.cert-list li { display: inline-flex; align-items: center; gap: .55rem; }
+.cert-list li img { width: 22px; height: 22px; outline: 0; }
+.skill-chip img { background: #fff; border-radius: 10px; padding: 6px; outline: 0; box-shadow: 0 1px 2px rgba(20,36,58,.08); }
