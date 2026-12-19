@@ -899,3 +899,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   color: var(--accent); margin: .1rem 0 .6rem;
   width: fit-content;
 }
+
+/* Finishing details */
+h1, h2, h3, .section-title { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+.about-highlights strong { font-variant-numeric: tabular-nums; }
+html { -moz-osx-font-smoothing: grayscale; }
+img { outline: 1px solid rgba(255,255,255,.08); outline-offset: -1px; }
+.private-note { margin-top: 1.6rem; margin-bottom: 0; }
