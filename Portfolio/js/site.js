@@ -310,7 +310,7 @@
   /* Big circle: pinned, turns and grows with the scroll, the word in the middle flips */
   const orbitEl = document.querySelector(".orbit");
   if (orbitEl) {
-    const oWords = ["Websites", "Brands", "Ads", "SEO"];
+    const oWords = ["Websites", "ERP", "AI agents", "Brands", "Ads", "SEO"];
     const oSpan = orbitEl.querySelector(".orbit-word span");
     let oNow = 0;
     const setWord = (i) => {

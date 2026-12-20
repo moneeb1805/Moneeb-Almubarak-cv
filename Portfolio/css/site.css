@@ -592,3 +592,14 @@ body { background: var(--bg); }
 .wordmark { padding: .1em .12em .08em .32em; overflow: visible; }
 .wordmark .wm-text { display: inline-block; padding-inline-end: .08em; }
 @media (max-width: 640px) { .wordmark { font-size: clamp(3.2rem, 18vw, 6rem); padding-inline-start: .3em; } }
+
+/* More services from the CVs */
+.svc--erp { background: linear-gradient(180deg, #e6efff, #b9d3f8); }
+.svc--ai { background: linear-gradient(180deg, #fff6e6, #f6dca4); }
+.svc--content { background: linear-gradient(180deg, #eaf2fe, #cfe1ff); }
+.svc--lcs { background: linear-gradient(180deg, #f7efe0, #e7d2a8); }
+.svc { flex-basis: 64px; }
+@media (max-width: 860px) {
+  .svc { --strip: 44px; min-height: max(380px, calc(100svh - var(--bar, 104px) - 7 * var(--strip))); }
+}
+.certs--plain li { padding-inline-start: .9rem; }
