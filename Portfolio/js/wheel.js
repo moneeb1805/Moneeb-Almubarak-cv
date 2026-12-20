@@ -1,8 +1,9 @@
-/* Project wheel: builds an arc dial from the featured project cards. */
+/* Project wheel: Swiper 14.5 (swiperjs.com, MIT, in vendor/swiper) with its creative effect, so the
+   cards turn on an arc. Built from the featured project cards in the page. */
 (() => {
   const section = document.getElementById("projects");
   const cards = section ? Array.from(section.querySelectorAll(".feature-card")) : [];
-  if (!cards.length) return;
+  if (!cards.length || typeof window.Swiper !== "function") return;
 
   const read = () => cards.map((card) => ({
     img: card.querySelector("img"),
@@ -13,19 +14,25 @@
     link: card.querySelector(".card-link"),
   }));
   let items = read();
-
-  const STEP = 22; // degrees between projects on the ring
   const pad = (n) => String(n).padStart(2, "0");
+  const rtl = () => document.documentElement.dir === "rtl";
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const wheel = document.createElement("div");
   wheel.className = "pwheel";
   wheel.innerHTML = `
-    <div class="pwheel-viewport">
-      <div class="pwheel-pointer" aria-hidden="true"><span></span><b class="pwheel-num">01</b></div>
-      <div class="pwheel-ring" aria-hidden="true"></div>
+    <div class="pwheel-stage">
+      <div class="pwheel-arc" aria-hidden="true"></div>
+      <div class="swiper pwheel-swiper">
+        <div class="swiper-wrapper"></div>
+      </div>
+      <div class="pwheel-nav">
+        <button type="button" class="pwheel-prev" aria-label="Previous project">&#8592;</button>
+        <span class="pwheel-count"></span>
+        <button type="button" class="pwheel-next" aria-label="Next project">&#8594;</button>
+      </div>
     </div>
     <div class="pwheel-detail" aria-live="polite">
-      <p class="pwheel-count"></p>
       <h3 class="pwheel-title"></h3>
       <p class="pwheel-cat"></p>
       <p class="pwheel-text"></p>
@@ -34,80 +41,85 @@
     </div>
     <div class="pwheel-tabs" role="tablist" aria-label="Projects"></div>`;
 
-  const ring = wheel.querySelector(".pwheel-ring");
+  const wrapper = wheel.querySelector(".swiper-wrapper");
   const tabs = wheel.querySelector(".pwheel-tabs");
 
-  for (let k = 0; k < 360 / 3; k++) {
-    const t = document.createElement("i");
-    t.className = k % 5 === 0 ? "tick tick--long" : "tick";
-    t.style.setProperty("--a", `${k * 3}deg`);
-    ring.appendChild(t);
-  }
-
   items.forEach((it, i) => {
-    const slot = document.createElement("div");
-    slot.className = "pwheel-slot";
-    slot.style.setProperty("--a", `${i * STEP}deg`);
+    const slide = document.createElement("div");
+    slide.className = "swiper-slide pwheel-card";
     const img = document.createElement("img");
     img.src = it.img?.getAttribute("src") || "";
-    img.alt = "";
-    img.loading = "lazy";
-    slot.appendChild(img);
-    ring.appendChild(slot);
+    img.alt = it.img?.getAttribute("alt") || "";
+    img.width = 640; img.height = 400;
+    slide.appendChild(img);
+    wrapper.appendChild(slide);
 
     const b = document.createElement("button");
     b.type = "button";
-    b.role = "tab";
+    b.setAttribute("role", "tab");
     b.textContent = it.title;
-    b.addEventListener("click", () => select(i));
+    b.addEventListener("click", () => swiper.slideToLoop(i));
     tabs.appendChild(b);
-  });
-
-  let current = 0;
-  function select(i) {
-    current = (i + items.length) % items.length;
-    const it = items[current];
-    ring.style.setProperty("--turn", `${-current * STEP}deg`);
-    ring.querySelectorAll(".pwheel-slot").forEach((s, k) => s.classList.toggle("is-active", k === current));
-    tabs.querySelectorAll("button").forEach((b, k) => {
-      b.setAttribute("aria-selected", k === current ? "true" : "false");
-      b.tabIndex = k === current ? 0 : -1;
-      if (k === current) b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
-    });
-    wheel.querySelector(".pwheel-num").textContent = pad(current + 1);
-    wheel.querySelector(".pwheel-count").textContent = `${pad(current + 1)} / ${pad(items.length)}`;
-    wheel.querySelector(".pwheel-title").textContent = it.title;
-    wheel.querySelector(".pwheel-cat").textContent = it.cat;
-    wheel.querySelector(".pwheel-text").textContent = it.text;
-    wheel.querySelector(".pwheel-tags").innerHTML = it.tags.map((t) => `<span>${t}</span>`).join("");
-    const a = wheel.querySelector(".pwheel-link");
-    if (it.link) { a.href = it.link.href; a.hidden = false; } else { a.hidden = true; }
-  }
-
-  tabs.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-      e.preventDefault();
-      select(current + (e.key === "ArrowRight" ? 1 : -1));
-      tabs.querySelectorAll("button")[current].focus();
-    }
-  });
-
-  /* Drag or swipe the dial to turn it */
-  const vp = wheel.querySelector(".pwheel-viewport");
-  let startX = null;
-  vp.addEventListener("pointerdown", (e) => { startX = e.clientX; });
-  window.addEventListener("pointerup", (e) => {
-    if (startX === null) return;
-    const dx = e.clientX - startX; startX = null;
-    if (Math.abs(dx) > 40) select(current + (dx < 0 ? 1 : -1));
   });
 
   section.querySelector(".featured-grid").before(wheel);
   section.classList.add("has-wheel");
-  select(0);
+
+  function show(i) {
+    const it = items[i];
+    tabs.querySelectorAll("button").forEach((b, k) => {
+      const on = k === i;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
+      if (on) tabs.scrollTo({ left: b.offsetLeft - (tabs.clientWidth - b.clientWidth) / 2, behavior: still ? "auto" : "smooth" });
+    });
+    wheel.querySelector(".pwheel-count").textContent = `${pad(i + 1)} / ${pad(items.length)}`;
+    wheel.querySelector(".pwheel-title").textContent = it.title;
+    wheel.querySelector(".pwheel-cat").textContent = it.cat;
+    wheel.querySelector(".pwheel-text").textContent = it.text;
+    wheel.querySelector(".pwheel-tags").replaceChildren(...it.tags.map((t) => {
+      const s = document.createElement("span"); s.textContent = t; return s;
+    }));
+    const a = wheel.querySelector(".pwheel-link");
+    if (it.link) { a.href = it.link.href; a.hidden = false; } else { a.hidden = true; }
+  }
+
+  const swiper = new window.Swiper(wheel.querySelector(".pwheel-swiper"), {
+    effect: "creative",
+    loop: true,
+    centeredSlides: true,
+    slidesPerView: "auto",
+    loopAdditionalSlides: 3,
+    grabCursor: true,
+    slideToClickedSlide: true,
+    watchSlidesProgress: true,
+    speed: still ? 0 : 750,
+    keyboard: { enabled: true, onlyInViewport: true },
+    a11y: { enabled: true, prevSlideMessage: "Previous project", nextSlideMessage: "Next project" },
+    navigation: { prevEl: wheel.querySelector(".pwheel-prev"), nextEl: wheel.querySelector(".pwheel-next") },
+    creativeEffect: {
+      limitProgress: 3,
+      perspective: true,
+      prev: { translate: ["-74%", "16%", -160], rotate: [0, 0, -13], scale: 0.86, opacity: 0.55, origin: "center bottom" },
+      next: { translate: ["74%", "16%", -160], rotate: [0, 0, 13], scale: 0.86, opacity: 0.55, origin: "center bottom" },
+    },
+    on: { slideChange(s) { show(s.realIndex); } },
+  });
+
+  tabs.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    e.key === "ArrowRight" ? swiper.slideNext() : swiper.slidePrev();
+    tabs.querySelectorAll("button")[swiper.realIndex].focus();
+  });
+
+  if (rtl()) swiper.changeLanguageDirection("rtl");
+  show(0);
+
   document.addEventListener("langchange", () => {
     items = read();
     tabs.querySelectorAll("button").forEach((b, k) => { b.textContent = items[k].title; });
-    select(current);
+    swiper.changeLanguageDirection(rtl() ? "rtl" : "ltr");
+    show(swiper.realIndex);
   });
 })();
