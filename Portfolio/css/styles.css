@@ -1226,3 +1226,4 @@ html[dir="rtl"] .pwheel-nav button { transform: scaleX(-1); }
   .pwheel-card { width: 78vw; border-radius: 14px; }
   .pwheel-stage { padding-top: 1.6rem; }
 }
+.pwheel-nav .pwheel-count { direction: ltr; unicode-bidi: isolate; }
