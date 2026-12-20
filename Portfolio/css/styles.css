@@ -1183,3 +1183,12 @@ html[lang="ar"] .hero h1 { font-family: "IBM Plex Sans Arabic", var(--font-sans)
 #contact .btn-primary:hover { background: #ffe3a8; }
 #contact .btn-outline, #contact .contact-actions .btn:not(.btn-primary) { color: #fff; border-color: rgba(255,255,255,.4); background: transparent; }
 ::selection { background: #add0ff; color: #14243a; }
+
+/* Header: keep the CV button on one line and switch to the menu before the bar gets crowded */
+.site-header .btn-nav { white-space: nowrap; flex-shrink: 0; }
+.site-header .lang-toggle { flex-shrink: 0; }
+.site-header .nav-links a { white-space: nowrap; }
+@media (max-width: 1220px) {
+  .site-header .nav-links, .site-header .btn-nav { display: none; }
+  .site-header .nav-toggle { display: grid; }
+}
