@@ -1,7 +1,9 @@
 /* Portfolio v2 motion and interactions. Libraries: GSAP + ScrollTrigger (gsap.com), Lenis (darkroom.engineering). */
 (() => {
   const root = document.documentElement;
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const forceMotion = /[?&]motion=1/.test(location.search);
+  if (forceMotion) root.classList.add("force-motion");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches && !forceMotion;
   const hasGsap = typeof window.gsap === "function" && typeof window.ScrollTrigger === "function";
   const desktop = window.matchMedia("(min-width: 861px)");
   if (hasGsap) gsap.registerPlugin(ScrollTrigger);
@@ -126,8 +128,10 @@
 
   if (!hasGsap || still) {
     showStep(0);
+    root.dataset.motion = hasGsap ? "reduced" : "no-gsap";
     return;
   }
+  root.dataset.motion = "on";
 
   /* Hero entrance: lines rise, rule draws, photo settles */
   const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
