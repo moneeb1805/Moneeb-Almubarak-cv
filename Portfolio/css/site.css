@@ -598,3 +598,8 @@ body { background: var(--bg); }
   .svc { --strip: 44px; min-height: max(380px, calc(100svh - var(--bar, 104px) - 7 * var(--strip))); }
 }
 .certs--plain li { padding-inline-start: .9rem; }
+/* Mobile service stack: every card ends at the bottom of the screen, so they leave together and none covers another */
+@media (max-width: 860px) {
+  .svc { min-height: calc(100svh - var(--bar, 104px) - var(--i) * var(--strip)); }
+  .svc .svc-words li { font-size: clamp(1.5rem, 6.5vw, 2rem); }
+}
