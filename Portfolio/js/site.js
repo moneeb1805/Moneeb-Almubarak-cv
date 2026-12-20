@@ -200,11 +200,11 @@
     { name: "Exemplar Center", logo: FAV("exemplarcenter.com"), bg: "#003e8f", fg: "#fff" },
     { name: "Mustakbal Clean Tech", logo: FAV("mustakbalct.com"), bg: "#add0ff", fg: "#14243a" },
     { name: "Full House", logo: FAV("fullhouse.sa"), bg: "#ffd482", fg: "#14243a" },
-    { name: "PARTiC", short: "P", bg: "#14243a", fg: "#fff" },
+    { name: "PARTiC", short: "P", bg: "#fff3dc", fg: "#8f5e01" },
     { name: "AI Support Assistant", short: "AI", bg: "#dbe9ff", fg: "#003e8f" },
     { name: "Real-Time Messaging", short: "RT", bg: "#fff3dc", fg: "#8f5e01" },
-    { name: "XR Network Monitor", short: "XR", bg: "#1d5fb8", fg: "#fff" },
-    { name: "Solar Tracking System", short: "ST", bg: "#4f3b15", fg: "#ffd482" },
+    { name: "XR Network Monitor", short: "XR", bg: "#cfe1ff", fg: "#003e8f" },
+    { name: "Solar Tracking System", short: "ST", bg: "#ffe7b5", fg: "#4f3b15" },
   ];
   const foldHTML = (it) => `<div class="fl-in" style="background:${it.bg};color:${it.fg}">${it.logo ? `<img src="${it.logo}" alt="" referrerpolicy="no-referrer" />` : `<span class="fl-short">${it.short}</span>`}<span class="fl-name">${it.name}</span></div>`;
   const folds = Array.from(document.querySelectorAll(".fold")).map((el, i) => {
