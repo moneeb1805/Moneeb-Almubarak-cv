@@ -601,5 +601,5 @@ body { background: var(--bg); }
 /* Mobile service stack: every card ends at the bottom of the screen, so they leave together and none covers another */
 @media (max-width: 860px) {
   .svc { min-height: calc(100svh - var(--bar, 104px) - var(--i) * var(--strip)); }
-  .svc .svc-words { font-size: clamp(1.6rem, 7vw, 2.4rem); }
+  .svc .svc-words li { font-size: clamp(1.5rem, 6.5vw, 2rem); }
 }
