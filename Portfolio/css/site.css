@@ -500,3 +500,27 @@ html[lang="ar"] .footer-big { letter-spacing: 0; line-height: 1.2; }
 .hero-name { margin-top: .4rem; }
 .cp-name { font-size: 1.4rem; font-weight: 600; letter-spacing: -.05em; margin-bottom: 1rem; }
 .loader-name { font-size: clamp(3rem, 12vw, 7rem); font-weight: 600; letter-spacing: -.07em; animation: breathe 1.2s ease-in-out infinite alternate; }
+
+/* Logo: his name set in Syne (Google Fonts) */
+.brand, .wordmark, .cp-name, .loader-name, .footer-glow { font-family: "Syne", var(--sans); font-weight: 800; }
+.brand { letter-spacing: -.03em; }
+.wordmark { letter-spacing: -.06em; }
+
+/* Booking form, three across */
+.book-row--3 { grid-template-columns: 1fr 1fr 1fr; }
+@media (max-width: 640px) { .book-row--3 { grid-template-columns: 1fr; } }
+.book-note.is-ok { color: var(--zap); }
+.book-note.is-err { color: #ffb4a8; }
+
+/* Big circle that turns with the scroll */
+.orbit { background: var(--ink); overflow: hidden; }
+.orbit-stage { position: relative; height: 100svh; display: grid; place-items: center; }
+.orbit-ring { position: absolute; width: min(92vmin, 760px); height: auto; overflow: visible; }
+.orbit-line { fill: none; stroke: rgba(255, 255, 255, .18); stroke-width: 1.2; }
+.orbit-line--in { stroke: var(--blue-2); stroke-dasharray: 4 10; }
+.orbit-ring text { fill: rgba(255, 255, 255, .7); font-family: var(--mono); font-size: 15px; letter-spacing: 4px; }
+.orbit-core { position: relative; z-index: 1; display: grid; justify-items: center; gap: .8rem; text-align: center; padding: 0 1rem; }
+.orbit-label { font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: rgba(255, 255, 255, .55); }
+.orbit-word { perspective: 700px; font-weight: 600; font-size: clamp(3rem, 1.6rem + 6vw, 7.5rem); letter-spacing: -.06em; line-height: 1; color: var(--zap); }
+.orbit-word span { display: inline-block; transform-origin: 50% 60%; }
+.orbit-sub { color: rgba(255, 255, 255, .6); max-width: 30ch; }

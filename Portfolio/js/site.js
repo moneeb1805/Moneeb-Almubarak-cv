@@ -53,27 +53,57 @@
     });
   });
 
-  /* ---------- Booking form: opens WhatsApp with the details filled in ---------- */
+  /* ---------- Booking form: email (FormSubmit), WhatsApp, or his calendar ---------- */
   const book = document.getElementById("book-form");
   if (book) {
-    const day = book.elements.day;
+    const f = book.elements;
+    const note = book.querySelector(".book-note");
     const pad = (n) => String(n).padStart(2, "0");
     const t = new Date();
-    day.min = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
-    book.addEventListener("submit", (e) => {
+    f.day.min = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
+    const cal = book.dataset.calendar;
+    const calLink = book.querySelector("[data-cal-link]");
+    if (cal && calLink) { calLink.href = cal; calLink.hidden = false; }
+    const opt = (sel) => sel.options[sel.selectedIndex].text.trim();
+    const check = () => {
+      let ok = true;
+      [f.name, f.contact].forEach((el) => {
+        const bad = !el.value.trim();
+        el.toggleAttribute("aria-invalid", bad);
+        if (bad && ok) { el.focus(); ok = false; }
+      });
+      return ok;
+    };
+    const data = () => ({
+      name: f.name.value.trim(), contact: f.contact.value.trim(), service: opt(f.service),
+      day: f.day.value || "Any day", time: opt(f.time), note: f.note.value.trim(),
+    });
+    const say = (msg, cls) => { note.textContent = msg; note.className = `book-note ${cls || ""}`; };
+    book.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const f = book.elements;
-      const name = f.name.value.trim();
-      if (!name) { f.name.setAttribute("aria-invalid", "true"); f.name.focus(); return; }
-      f.name.removeAttribute("aria-invalid");
-      const opt = (sel) => sel.options[sel.selectedIndex].text.trim();
-      const ar = root.lang === "ar";
-      const when = [f.day.value, opt(f.time)].filter(Boolean).join(ar ? "، " : ", ");
-      const lines = ar
-        ? [`السلام عليكم منيب، معك ${name}.`, `أبغى أحجز مكالمة عن: ${opt(f.service)}.`, `الوقت المناسب لي: ${when}.`]
-        : [`Hi Moneeb, this is ${name}.`, `I'd like to book a call about: ${opt(f.service)}.`, `A good time for me: ${when}.`];
-      const note = f.note.value.trim();
-      if (note) lines.push(note);
+      if (!check()) return;
+      const d = data();
+      const btn = book.querySelector('[type="submit"]');
+      btn.disabled = true;
+      say("Sending...");
+      try {
+        const r = await fetch(`https://formsubmit.co/ajax/${book.dataset.mail}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ _subject: `Call request from ${d.name}`, _template: "table", _captcha: "false", ...d }),
+        });
+        if (!r.ok) throw new Error(String(r.status));
+        book.reset();
+        say("Thanks, your request is sent. I'll reply soon to confirm the time.", "is-ok");
+      } catch (err) {
+        say("It didn't send. You can use WhatsApp instead.", "is-err");
+      } finally { btn.disabled = false; }
+    });
+    book.querySelector("[data-wa]")?.addEventListener("click", () => {
+      if (!check()) return;
+      const d = data();
+      const lines = [`Hi Moneeb, this is ${d.name}.`, `I'd like to book a call about: ${d.service}.`, `A good time for me: ${d.day}, ${d.time}.`, `You can reach me at ${d.contact}.`];
+      if (d.note) lines.push(d.note);
       window.open(`https://wa.me/966597669464?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
     });
   }
@@ -241,6 +271,26 @@
   gsap.utils.toArray("[data-reveal]").forEach((el) => {
     gsap.from(el, { y: 70, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 88%" } });
   });
+
+  /* Big circle: pinned, turns and grows with the scroll, the word in the middle flips */
+  const orbitEl = document.querySelector(".orbit");
+  if (orbitEl) {
+    const oWords = ["Websites", "Brands", "Ads", "SEO"];
+    const oSpan = orbitEl.querySelector(".orbit-word span");
+    let oNow = 0;
+    const setWord = (i) => {
+      if (i === oNow) return;
+      oNow = i;
+      gsap.to(oSpan, { rotationX: 90, opacity: 0, duration: 0.25, ease: "power2.in", overwrite: true, onComplete: () => {
+        oSpan.textContent = oWords[i];
+        gsap.fromTo(oSpan, { rotationX: -90, opacity: 0 }, { rotationX: 0, opacity: 1, duration: 0.45, ease: "power3.out" });
+      } });
+    };
+    gsap.timeline({ scrollTrigger: { trigger: orbitEl, start: "top top", end: () => `+=${window.innerHeight * 2}`, pin: true, scrub: 0.8, invalidateOnRefresh: true,
+      onUpdate: (self) => setWord(Math.min(oWords.length - 1, Math.floor(self.progress * oWords.length))) } })
+      .fromTo(".orbit-ring", { rotation: -40, scale: 0.55 }, { rotation: 320, scale: 1.12, ease: "none" }, 0)
+      .fromTo(".orbit-line--in", { rotation: 0, transformOrigin: "50% 50%" }, { rotation: -360, ease: "none" }, 0);
+  }
 
   /* Rotating word in the headline */
   const rot = document.querySelector(".rot");
