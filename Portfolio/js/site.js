@@ -189,9 +189,9 @@
     const seen = new Map();
     const io = new IntersectionObserver((es) => {
       es.forEach((e) => seen.set(e.target, e.isIntersecting));
-      floatCta.classList.toggle("is-on", !seen.get(heroEl) && !seen.get(bookEl));
+      floatCta.classList.toggle("is-on", !seen.get(heroEl) && !seen.get(bookEl) && !seen.get(footEl));
     }, { threshold: 0.05 });
-    [heroEl, bookEl].forEach((el) => el && io.observe(el));
+    [heroEl, bookEl, footEl].forEach((el) => el && io.observe(el));
   }
 
   /* ---------- Process steps ---------- */
