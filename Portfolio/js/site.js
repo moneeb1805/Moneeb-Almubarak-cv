@@ -82,7 +82,11 @@
 
   /* ---------- Riyadh clock ---------- */
   const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", hour12: false });
-  const tick = () => document.querySelectorAll("[data-clock]").forEach((t) => { t.textContent = fmt.format(new Date()); });
+  const fmtLocal = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+  const tick = () => {
+    document.querySelectorAll("[data-clock]").forEach((t) => { t.textContent = fmt.format(new Date()); });
+    document.querySelectorAll("[data-clock-local]").forEach((t) => { t.textContent = fmtLocal.format(new Date()); });
+  };
   tick();
   setInterval(tick, 15000);
   document.querySelectorAll("[data-year]").forEach((y) => { y.textContent = new Date().getFullYear(); });
@@ -164,17 +168,20 @@
   const flipSrc = Array.from(document.querySelectorAll(".pcard-media img")).slice(0, 8).map((i) => i.getAttribute("src"));
   let flipAt = 4;
   const flip = (btn) => {
+    const img = btn.querySelector("img");
+    const next = flipSrc[flipAt++ % flipSrc.length];
+    if (!window.gsap || still) { img.src = next; return; }
     if (btn.classList.contains("is-flipping")) return;
     btn.classList.add("is-flipping");
-    setTimeout(() => {
-      btn.querySelector("img").src = flipSrc[flipAt++ % flipSrc.length];
-      btn.classList.remove("is-flipping");
-    }, still ? 0 : 420);
+    gsap.to(btn, { rotationX: -90, duration: 0.38, ease: "power2.in", transformPerspective: 900, onComplete: () => {
+      img.src = next;
+      gsap.fromTo(btn, { rotationX: 90 }, { rotationX: 0, duration: 0.6, ease: "power3.out", transformPerspective: 900, onComplete: () => btn.classList.remove("is-flipping") });
+    } });
   };
   document.querySelectorAll(".flip").forEach((b) => b.addEventListener("click", () => flip(b)));
 
   /* ---------- Rolling stats ---------- */
-  const stats = document.querySelectorAll(".stats strong[data-count]");
+  const stats = document.querySelectorAll("strong[data-count]");
 
   const endLoader = () => root.classList.remove("is-loading");
   if (!hasGsap || still) {
@@ -187,10 +194,11 @@
 
   /* Hero entrance: lines rise, rule draws, photo settles */
   const tl = gsap.timeline({ defaults: { ease: "expo.out" }, paused: true });
-  tl.from(".hero-title .ln > *", { yPercent: 110, filter: "blur(14px)", duration: 1.4, stagger: 0.1, clearProps: "filter" }, 0.15)
-    .from(".hero-rule", { scaleX: 0, duration: 1.4 }, 0)
-    .from(".hero-photo", { y: 60, opacity: 0, duration: 1.6 }, 0.1)
-    .from(".hero-top > *, .hero-name, .hero-actions, .hero-social", { y: 18, opacity: 0, duration: 1, stagger: 0.06 }, 0.35);
+  tl.from(".wordmark", { yPercent: 40, opacity: 0, filter: "blur(18px)", duration: 1.5, clearProps: "filter" }, 0)
+    .from(".hero-title .ln > *", { yPercent: 110, filter: "blur(14px)", duration: 1.4, stagger: 0.1, clearProps: "filter" }, 0.2)
+    .from(".hero-name, .hero-actions", { y: 18, opacity: 0, duration: 1, stagger: 0.06 }, 0.4)
+    .from(".hero .hero-ar", { clipPath: "inset(0 0 0 100%)", duration: 1.6, ease: "power2.inOut" }, 0.7)
+    .from(".tile", { y: 90, opacity: 0, duration: 1.3, stagger: 0.08 }, 0.45);
 
   /* Loader: count to 100, lift away, then play the hero */
   const loader = document.querySelector(".loader");
@@ -227,7 +235,28 @@
   }
 
   /* Photo drifts slower than the page */
-  gsap.to(".hero-photo", { yPercent: 12, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+  gsap.to(".wordmark", { yPercent: -18, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+
+  /* Everything else rises from below as it enters */
+  gsap.utils.toArray("[data-reveal]").forEach((el) => {
+    gsap.from(el, { y: 70, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 88%" } });
+  });
+
+  /* Rotating word in the headline */
+  const rot = document.querySelector(".rot");
+  if (rot) {
+    const words = rot.dataset.rotEn.split("|");
+    const w = rot.querySelector(".rot-w");
+    let k = 0;
+    setInterval(() => {
+      if (document.hidden) return;
+      k = (k + 1) % words.length;
+      gsap.to(w, { rotationX: 90, yPercent: -30, opacity: 0, duration: 0.35, ease: "power2.in", onComplete: () => {
+        w.textContent = words[k];
+        gsap.fromTo(w, { rotationX: -90, yPercent: 30, opacity: 0 }, { rotationX: 0, yPercent: 0, opacity: 1, duration: 0.6, ease: "power3.out" });
+      } });
+    }, 2600);
+  }
 
   /* Headings: words rise in as they enter */
   const splitWords = (el) => {

@@ -24,10 +24,10 @@
 <link href="assets/favicons/favicon-32.png" rel="icon" sizes="32x32" type="image/png"/>
 <link href="assets/favicons/apple-touch-icon.png" rel="apple-touch-icon"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=IBM+Plex+Sans:ital,wght@1,400;1,500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&amp;family=Inter+Tight:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=Doto:wght@600;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=IBM+Plex+Sans:ital,wght@1,400;1,500&amp;display=swap" rel="stylesheet"/>
 <link href="vendor/lenis/lenis.css" rel="stylesheet"/>
 <link href="css/fonts.css" rel="stylesheet"/>
-<link href="css/site.css?v=25" rel="stylesheet"/>
+<link href="css/site.css?v=26" rel="stylesheet"/>
   <script>
     (function () {
       var d = document.documentElement;
@@ -60,8 +60,7 @@
         </div>
       </div>
     </nav>
-    <button class="lang" type="button" lang="ar" aria-label="Switch to Arabic">عربي</button>
-    <div class="clock" aria-label="Local time in Riyadh"><span class="clock-zone">Riyadh, GMT+3</span><time class="clock-time" data-clock>--:--</time></div>
+    <div class="clocks"><div class="clock" aria-label="Local time in Riyadh"><span class="clock-zone">Riyadh, GMT+3</span><time class="clock-time" data-clock>--:--</time></div><div class="clock clock--you" aria-label="Your local time"><span class="clock-zone">Your time</span><time class="clock-time" data-clock-local>--:--</time></div></div>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span></button>
   </header>
 
@@ -78,46 +77,53 @@
   <main id="main">
     <section id="top" class="hero" aria-label="Introduction">
       <div class="hero-bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
-      <div class="hero-marks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <picture class="hero-photo">
-        <source srcset="assets/profile/moneeb-cutout-sm.webp" media="(max-width: 640px)" />
-        <img src="assets/profile/moneeb-cutout.webp" alt="Portrait of Moneeb Al Mubarak" width="900" height="1042" fetchpriority="high" />
-      </picture>
-      <div class="hero-foot">
-        <div class="hero-rule" aria-hidden="true"></div>
-        <div class="hero-top">
-          <p class="mono hero-role"><span data-scramble>Designer &amp; developer · Riyadh</span></p>
-          <p class="hero-svc-title">Services</p>
-          <div class="hero-svc">
-            <p>Brand</p>
-            <ul><li>Logo design</li><li>Brand guidelines</li><li>Social media kit</li></ul>
-          </div>
-          <div class="hero-svc">
-            <p>Digital</p>
-            <ul><li>UX design</li><li>UI design</li><li>Development</li><li>SEO</li><li>Paid ads</li></ul>
+      <div class="wrap hero-inner">
+        <p class="wordmark" aria-label="Moneeb Al Mubarak"><img src="assets/logo/mark.svg" alt="" width="120" height="120" /><span class="wm-text" data-no-i18n>Moneeb</span></p>
+        <div class="hero-head">
+          <p class="hero-name"><span>Moneeb Al Mubarak</span> <span class="hero-ar" lang="ar" dir="rtl" aria-hidden="true">منيب المبارك</span></p>
+          <h1 class="hero-title"><span class="ln"><span>Design, development and growth</span></span> <span class="ln"><em><span class="tw">for brands that want to be</span> <span class="rot" data-rot-en="found.|chosen.|remembered."><span class="rot-w">found.</span></span></em></span></h1>
+          <div class="hero-actions">
+            <a class="pill pill--light" href="#book">Book a call <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5v8a4 4 0 0 0 4 4h10m0 0-4-4m4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="pill pill--glass" href="assets/cv/Moneeb_Almubarak_CV.pdf" download>Download CV</a>
           </div>
         </div>
-        <div class="hero-bottom">
-          <div>
-            <p class="hero-name">Moneeb Al Mubarak <span class="hero-ar" lang="ar" dir="rtl">منيب المبارك</span></p>
-            <h1 class="hero-title"><span class="ln"><span>Design,</span></span> <span class="ln"><span>development and growth</span></span> <span class="ln"><em>for brands that want to be found.</em></span></h1>
-            <div class="hero-actions">
-              <a class="pill pill--light" href="#book">Book a call <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5v8a4 4 0 0 0 4 4h10m0 0-4-4m4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-              <a class="pill pill--glass" href="assets/cv/Moneeb_Almubarak_CV.pdf" download>Download CV</a>
-            </div>
-          </div>
-          <div class="hero-social" aria-label="Elsewhere">
-            <a href="https://github.com/moneeb1805/Moneeb-Almubarak-cv" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.86.09-.66.35-1.12.63-1.38-2.22-.26-4.55-1.14-4.55-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.32.1-2.75 0 0 .84-.27 2.75 1.05A9.3 9.3 0 0 1 12 7.5c.85 0 1.71.12 2.51.35 1.9-1.32 2.74-1.05 2.74-1.05.55 1.43.2 2.49.1 2.75.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.81-4.57 5.07.36.32.68.94.68 1.9 0 1.38-.01 2.49-.01 2.83 0 .26.18.59.69.48A10.03 10.03 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"/></svg></a>
-            <a href="https://wa.me/966597669464" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.43-9.91 9.88 0 1.74.46 3.44 1.33 4.94L2 22l5.33-1.4a9.93 9.93 0 0 0 4.71 1.2h.01c5.46 0 9.91-4.43 9.91-9.88C21.96 6.43 17.5 2 12.04 2Zm5.8 14.05c-.24.68-1.4 1.25-1.94 1.33-.5.07-1.14.1-1.84-.12-.42-.13-.97-.32-1.67-.62-2.94-1.27-4.85-4.23-5-4.42-.14-.19-1.18-1.57-1.18-3 0-1.42.74-2.12 1.01-2.41.26-.28.58-.35.77-.35h.57c.18 0 .42-.07.66.5.24.59.82 2.01.89 2.15.07.14.12.31.02.5-.1.19-.14.31-.28.48-.14.17-.3.37-.42.5-.14.14-.29.29-.12.56.16.28.73 1.2 1.56 1.94 1.08.96 1.98 1.26 2.26 1.4.28.14.45.12.61-.07.17-.19.7-.81.89-1.09.19-.28.38-.23.64-.14.26.1 1.67.79 1.96.93.28.14.47.21.54.33.07.12.07.7-.17 1.38Z"/></svg></a>
-            <a href="mailto:moneeb.mubarak@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16v12H4V6Zm0 0 8 7 8-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="tiles"><a class="tile" data-reveal href="https://exemplarcenter.com" target="_blank" rel="noopener noreferrer"><img src="assets/projects/exemplar-center.jpg" alt="" loading="lazy" /><span class="tile-name">Exemplar Center</span><span class="tile-arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><a class="tile" data-reveal href="https://mustakbalct.com" target="_blank" rel="noopener noreferrer"><img src="assets/projects/mustakbal.jpg" alt="" loading="lazy" /><span class="tile-name">Mustakbal Clean Tech</span><span class="tile-arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><a class="tile" data-reveal href="https://fullhouse.sa" target="_blank" rel="noopener noreferrer"><img src="assets/projects/full-house.jpg" alt="" loading="lazy" /><span class="tile-name">Full House</span><span class="tile-arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><a class="tile" data-reveal href="#work"><img src="assets/projects/ai-assistant.svg" alt="" loading="lazy" /><span class="tile-name">AI Support Assistant</span><span class="tile-arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
+      </div>
+    </section>
+
+    <section class="lead" aria-labelledby="lead-title">
+      <div class="wrap lead-grid">
+        <figure class="person" data-reveal>
+          <picture><source srcset="assets/profile/moneeb-cutout-sm.webp" media="(max-width: 640px)" /><img src="assets/profile/moneeb-cutout.webp" alt="Moneeb Al Mubarak" width="900" height="1042" loading="lazy" /></picture>
+          <figcaption class="person-bar">
+            <span><strong>Moneeb Al Mubarak</strong><span>Designer &amp; full-stack developer</span></span>
+            <!-- TODO(Moneeb): LinkedIn link. Set href and remove hidden. -->
+            <a class="person-in" href="#" hidden aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3V9.75Zm6.5 0h3.83v1.54h.05c.53-1 1.84-2.06 3.79-2.06 4.05 0 4.8 2.66 4.8 6.13V21h-4v-5.02c0-1.2-.02-2.74-1.67-2.74-1.67 0-1.93 1.3-1.93 2.65V21h-4V9.75Z"/></svg></a>
+            <a class="person-in" href="https://github.com/moneeb1805/Moneeb-Almubarak-cv" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+          </figcaption>
+        </figure>
+        <div class="lead-copy">
+          <h2 id="lead-title" class="sr-only">About</h2>
+          <p class="lead-text" data-reveal><span class="hi">I turn ideas into shipped software.</span> I build <mark>full-stack platforms</mark>, AI assistants, real-time systems and mobile apps. I also do the <mark>design</mark>, SEO and ads around them, so one person looks after the whole thing.</p>
+          <div class="hero-actions" data-reveal>
+            <a class="pill pill--light" href="#book">Get started <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="pill pill--glass" href="#about">More about me</a>
           </div>
         </div>
       </div>
     </section>
 
+    <section class="bigstats" aria-label="In numbers">
+      <ul class="wrap">
+        <li data-reveal><strong data-count="5">5+</strong><span class="mono">Years building software</span></li>
+        <li data-reveal><strong data-count="15">15+</strong><span class="mono">Platforms &amp; projects</span></li>
+        <li data-reveal><strong data-count="7">7+</strong><span class="mono">Apps on the stores</span></li>
+      </ul>
+    </section>
+
     <section class="intro band-light" aria-labelledby="intro-title">
       <div class="wrap intro-grid">
-        <p class="mono intro-note">Design, development, SEO and paid ads. Planned to work together.</p>
+        <p class="mono intro-note">Design, code, SEO and ads. All from me.</p>
         <h2 id="intro-title" class="display reveal-words">One person, the whole job. <em>Start to finish.</em></h2>
       </div>
     </section>
@@ -130,7 +136,7 @@
             <div class="svc-copy">
               <p class="svc-n">01</p>
               <h3>Web design &amp; development</h3>
-              <p>Fast sites and platforms in Arabic and English that turn visits into enquiries.</p>
+              <p>Fast websites and platforms, in Arabic and English.</p>
               <ul class="svc-tags"><li>UX design</li><li>UI design</li><li>Development</li><li>Platforms &amp; dashboards</li></ul>
               <a class="svc-link" href="#book">Talk about this <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             </div>
@@ -142,7 +148,7 @@
             <div class="svc-copy">
               <p class="svc-n">02</p>
               <h3>Branding &amp; identity</h3>
-              <p>Logos, colours and type that make a business look like itself everywhere it shows up.</p>
+              <p>Logos, colours and fonts, plus simple rules to keep them the same everywhere.</p>
               <ul class="svc-tags"><li>Logo design</li><li>Brand guidelines</li><li>Social media kit</li></ul>
               <a class="svc-link" href="#book">Talk about this <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             </div>
@@ -154,7 +160,7 @@
             <div class="svc-copy">
               <p class="svc-n">03</p>
               <h3>Paid ads</h3>
-              <p>Google and Meta campaigns set up, tracked and tuned for sales.</p>
+              <p>Google and Meta ads, set up and tracked.</p>
               <ul class="svc-tags"><li>Google Ads</li><li>Meta Ads</li><li>Tracking &amp; reports</li></ul>
               <a class="svc-link" href="#book">Talk about this <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             </div>
@@ -166,7 +172,7 @@
             <div class="svc-copy">
               <p class="svc-n">04</p>
               <h3>SEO &amp; AI search</h3>
-              <p>Show up on Google and in AI answers when people search for what you do.</p>
+              <p>So people find you on Google and in AI answers.</p>
               <ul class="svc-tags"><li>Technical SEO</li><li>Content</li><li>Local SEO</li><li>AI search</li></ul>
               <a class="svc-link" href="#book">Talk about this <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             </div>
@@ -179,7 +185,7 @@
     <section id="work" class="work-head band-light" aria-labelledby="work-title">
       <div class="wrap head-grid">
         <h2 id="work-title" class="display reveal-words">Projects that <em>shipped.</em></h2>
-        <p class="head-note">Client sites and platforms that are live today, plus engineering builds in AI, XR and simulation.</p>
+        <p class="head-note">Live client sites, plus my own builds in AI, XR and simulation.</p>
       </div>
     </section>
     <section class="work" aria-label="Projects">
@@ -241,11 +247,6 @@
         <div>
           <h2 id="about-title" class="display reveal-words">About <em>me.</em></h2>
           <p class="about-text">I studied Electronics Engineering with a minor in Computer Science, and I have spent the last 5+ years writing software. Most of my work is full-stack, in Laravel, PHP and modern JavaScript: AI support assistants, real-time messaging and mobile apps. For simulations and XR tools I use Python and C#.</p>
-          <ul class="stats">
-            <li><strong data-count="5">5+</strong><span>Years building software</span></li>
-            <li><strong data-count="15">15+</strong><span>Platforms &amp; projects</span></li>
-            <li><strong data-count="7">7+</strong><span>Apps on the stores</span></li>
-          </ul>
           <ul class="facts">
             <li><span>Location</span>Riyadh, Saudi Arabia</li>
             <li><span>Education</span>Sudan International University · 2023</li>
@@ -329,8 +330,8 @@
             <details><summary>Can my website be in Arabic and English? <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary><p>Yes. Most of my projects ship in both, with right-to-left Arabic done properly.</p></details>
             <details><summary>Where are you based? <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary><p>Riyadh, Saudi Arabia. We can talk on WhatsApp or meet online.</p></details>
             <details><summary>Do you take full-time roles? <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary><p>Yes, I am open to full-time software engineering roles too.</p></details>
-            <details><summary>How long does a project take? <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary><p>Speed is one of the reasons clients pick me. You get a clear timeline before we start, short stages so you see progress often, and quick replies the whole way.</p></details>
-            <details><summary>How much does it cost? <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary><p>It depends on what you need, and we agree on it together before any work starts. My prices are competitive, I compete on speed and quality, and what matters most is that you are happy with the result.</p></details>
+            <details><summary>How long does a project take? <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary><p>Fast. You get a timeline before we start, and you see the work as it moves, not only at the end.</p></details>
+            <details><summary>How much does it cost? <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary><p>It depends on what you need. We agree on the price before any work starts. I keep my prices low and compete on speed and quality, but the main thing is that you're happy with the result.</p></details>
           </div>
         </div>
       </div>
@@ -339,14 +340,14 @@
     <section id="book" class="cta" aria-labelledby="cta-title">
       <div class="cta-bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i></div>
       <div class="wrap cta-grid">
-        <div class="flips">
+        <div class="flips-wrap"><i class="cm"></i><i class="cm"></i><i class="cm"></i><i class="cm"></i><div class="flips">
           <button class="flip" type="button" aria-label="Show another project"><img src="assets/projects/exemplar-center.jpg" alt="" /></button>
           <button class="flip" type="button" aria-label="Show another project"><img src="assets/projects/mustakbal.jpg" alt="" /></button>
           <button class="flip" type="button" aria-label="Show another project"><img src="assets/projects/full-house.jpg" alt="" /></button>
           <button class="flip" type="button" aria-label="Show another project"><img src="assets/projects/ai-assistant.svg" alt="" /></button>
-        </div>
+        </div></div>
         <div>
-          <h2 id="cta-title" class="display">Ready for more customers <em>online?</em></h2>
+          <h2 id="cta-title" class="display">Got a project? <em>Let's talk.</em></h2>
           <form class="book" id="book-form" novalidate>
             <div class="book-row">
               <label><span>Your name</span><input name="name" type="text" autocomplete="name" required /></label>
@@ -410,7 +411,6 @@
   <script src="vendor/gsap/gsap.min.js" defer></script>
   <script src="vendor/gsap/ScrollTrigger.min.js" defer></script>
   <script src="vendor/lenis/lenis.min.js" defer></script>
-  <script src="js/i18n.js?v=25" defer></script>
-  <script src="js/site.js?v=25" defer></script>
+  <script src="js/site.js?v=26" defer></script>
 </body>
 </html>
