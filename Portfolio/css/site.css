@@ -361,7 +361,6 @@ a.pcard:hover .pcard-media img { transform: scale(1.06); }
 
 /* ---------- Footer glow word ---------- */
 .footer { position: relative; overflow: hidden; isolation: isolate; }
-.footer-glow { position: absolute; z-index: -1; left: 50%; top: 52%; transform: translate(-50%, -50%); font-weight: 600; font-size: clamp(8rem, 30vw, 30rem); letter-spacing: -.06em; line-height: 1; white-space: nowrap; pointer-events: none; color: transparent; background: linear-gradient(90deg, var(--blue-2), var(--amber), var(--bronze)); -webkit-background-clip: text; background-clip: text; filter: blur(30px); opacity: .6; }
 
 /* ---------- Footer ---------- */
 .footer { background: var(--bg); padding: clamp(4rem, 8vw, 6rem) 0 2rem; border-top: 1px solid var(--line); }
@@ -450,8 +449,7 @@ a.pcard:hover .pcard-media img { transform: scale(1.06); }
 .loader-name { font-size: clamp(3rem, 12vw, 7rem); font-weight: 600; letter-spacing: -.07em; animation: breathe 1.2s ease-in-out infinite alternate; }
 
 /* Logo: his name set in Syne (Google Fonts) */
-.brand, .wordmark, .cp-name, .loader-name, .footer-glow { font-family: var(--logo-font); font-weight: 400; }
-.brand { letter-spacing: -.03em; }
+.brand, .wordmark, .cp-name, .loader-name, .brand { letter-spacing: -.03em; }
 .wordmark { letter-spacing: -.06em; }
 
 /* Booking form, three across */
@@ -620,3 +618,50 @@ body { background: var(--bg); }
 .bigstats strong, .stats strong { color: var(--blue); }
 .pill--book, .menu .menu-cta, .float-book, .topnav a.topnav-cta[href$="#book"] { background: var(--amber); color: var(--ink); }
 .pill--book:hover, .menu .menu-cta:hover, .float-book:hover, .topnav a.topnav-cta[href$="#book"]:hover { background: var(--blue); color: #fff; }
+
+/* Header: glow tint behind the bar, compact once you scroll */
+.topbar { isolation: isolate; transition: background .4s, backdrop-filter .4s, padding .4s var(--ease), box-shadow .4s; }
+.topbar-glow { position: absolute; inset: 0 0 -10px; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .5s;
+  background: linear-gradient(90deg, rgba(173, 208, 255, .55), rgba(255, 212, 130, .45), rgba(173, 208, 255, .55), rgba(255, 212, 130, .45));
+  background-size: 300% 100%; filter: blur(18px); }
+.topbar.is-solid { padding-block: .45rem; box-shadow: 0 1px 0 var(--line), 0 4px 0 -3px rgba(20, 36, 58, .12); }
+.topbar.is-solid .topbar-glow { opacity: .7; }
+.brand span { transition: font-size .4s var(--ease); }
+
+/* Footer: big words, two city clocks, link grid, drifting colour blobs */
+.footer { padding-bottom: 3rem; }
+.footer-blobs { position: absolute; inset: auto 0 -10% 0; height: 70%; z-index: -1; pointer-events: none; }
+.fb-blob { position: absolute; bottom: 0; width: 46vw; height: 46vw; max-width: 640px; max-height: 640px; border-radius: 50%; filter: blur(70px); opacity: .55; }
+.fb-blob--a { left: 8%; background: radial-gradient(circle, #add0ff 0%, rgba(173, 208, 255, 0) 70%); }
+.fb-blob--b { left: 38%; bottom: -12%; background: radial-gradient(circle, #ffd482 0%, rgba(255, 212, 130, 0) 70%); }
+.fb-blob--c { right: 4%; background: radial-gradient(circle, #1d5fb8 0%, rgba(29, 95, 184, 0) 70%); opacity: .3; }
+.footer-big { font-size: clamp(3.4rem, 1.4rem + 8vw, 9rem); line-height: .92; }
+.fb-line { display: block; overflow: hidden; padding-bottom: .06em; }
+.fb-line > * { display: inline-block; }
+.fb-line--end { margin-top: .1em; }
+.footer-big .wave { color: var(--blue); }
+.cities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin-top: clamp(3rem, 6vw, 5rem); max-width: 760px; }
+.footer .city { padding: 0; border: 0; background: none; display: grid; gap: .4rem; justify-items: start; }
+.footer .city h3 { font-family: var(--mono); font-size: .9rem; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; }
+.footer .city time { font-family: "Doto", var(--mono); font-weight: 800; font-size: clamp(2.2rem, 1.6rem + 2vw, 3.2rem); line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.footer .city p { color: rgba(20, 36, 58, .65); margin-top: .4rem; }
+.footer .city .copy { font-size: 1.05rem; color: var(--ink); text-align: start; }
+.footer .city .copy:hover { color: var(--blue); }
+.footer-nav { display: grid; grid-template-columns: repeat(4, max-content); gap: 1rem 2.4rem; margin-top: clamp(3rem, 6vw, 4.5rem); }
+.footer-nav a { font-size: clamp(1rem, .9rem + .4vw, 1.3rem); text-transform: uppercase; letter-spacing: .01em; color: rgba(20, 36, 58, .5); }
+.footer-nav a:hover { color: var(--ink); }
+@media (max-width: 640px) {
+  .cities { grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .footer-nav { grid-template-columns: repeat(2, max-content); gap: .9rem 1.8rem; }
+  .fb-blob { width: 90vw; height: 90vw; }
+}
+
+/* Page to page: the browser's View Transitions API. The new page wipes up over the old one,
+   and the name in the top bar stays in place between pages. */
+@view-transition { navigation: auto; }
+.brand { view-transition-name: brand; }
+::view-transition-old(root) { animation: vt-out .55s cubic-bezier(.7, 0, .3, 1) both; }
+::view-transition-new(root) { animation: vt-in .75s cubic-bezier(.7, 0, .3, 1) both; }
+@keyframes vt-out { to { opacity: .4; transform: translateY(-6vh) scale(.97); } }
+@keyframes vt-in { from { clip-path: inset(100% 0 0 0 round 24px); } to { clip-path: inset(0 0 0 0 round 0); } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }

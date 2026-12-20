@@ -110,10 +110,11 @@
 
   /* ---------- Riyadh clock ---------- */
   const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", hour12: false });
-  const fmtLocal = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
   const tick = () => {
     document.querySelectorAll("[data-clock]").forEach((t) => { t.textContent = fmt.format(new Date()); });
-    document.querySelectorAll("[data-clock-local]").forEach((t) => { t.textContent = fmtLocal.format(new Date()); });
+    document.querySelectorAll("[data-clock-tz]").forEach((t) => {
+      t.textContent = new Intl.DateTimeFormat("en-GB", { timeZone: t.dataset.clockTz, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+    });
   };
   tick();
   setInterval(tick, 15000);
@@ -446,7 +447,18 @@
   let fi = 0;
   if (folds.length) setInterval(() => { if (!document.hidden) fold(folds[fi++ % folds.length]); }, 2200);
 
-  /* Footer heading rises */
-  gsap.from(".footer-big", { y: 60, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: ".footer", start: "top 85%" } });
+  /* Footer: the three lines rise out of their masks, then "together" drifts down as you keep scrolling */
+  gsap.from(".fb-line > *", { yPercent: 110, duration: 1.2, ease: "expo.out", stagger: 0.12, scrollTrigger: { trigger: ".footer", start: "top 80%" } });
+  gsap.fromTo(".fb-line--end", { y: 0 }, { y: () => Math.min(innerHeight * 0.14, 120), ease: "none", scrollTrigger: { trigger: ".footer", start: "top 70%", end: "bottom bottom", scrub: true, invalidateOnRefresh: true } });
+  gsap.from(".city", { y: 40, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.12, scrollTrigger: { trigger: ".cities", start: "top 90%" } });
+  ScrollTrigger.batch(".footer-nav a", { start: "top 95%", onEnter: (els) => gsap.from(els, { opacity: 0, y: 14, stagger: 0.05, duration: 0.7, ease: "power3.out" }) });
+  /* Soft colour blobs drift and breathe behind the footer */
+  gsap.utils.toArray(".fb-blob").forEach((b, i) => {
+    gsap.to(b, { xPercent: "random(-30, 30)", yPercent: "random(-20, 20)", scale: "random(0.8, 1.3)", duration: "random(5, 8)", ease: "sine.inOut", repeat: -1, yoyo: true, repeatRefresh: true, delay: i * 0.6 });
+  });
+
+  /* Header: compacts after the hero, and its glow shifts colour with how far down the page you are */
+  const glow = document.querySelector(".topbar-glow");
+  if (glow) gsap.fromTo(glow, { backgroundPosition: "0% 50%" }, { backgroundPosition: "100% 50%", ease: "none", scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 0.6 } });
 
 })();

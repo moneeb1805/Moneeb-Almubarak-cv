@@ -27,11 +27,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&amp;family=Inter+Tight:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=Doto:wght@600;800&amp;family=Syne:wght@700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=IBM+Plex+Sans:ital,wght@1,400;1,500&amp;display=swap" rel="stylesheet"/>
 <link href="vendor/lenis/lenis.css" rel="stylesheet"/>
 <link href="css/fonts.css" rel="stylesheet"/>
-<link href="css/site.css?v=37" rel="stylesheet"/>
+<link href="css/site.css?v=38" rel="stylesheet"/>
   <script>
     (function () {
       var d = document.documentElement;
-      if (/[?&]motion=1/.test(location.search) || !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      var seen = false;
+      try { seen = sessionStorage.getItem("mm-intro") === "1"; sessionStorage.setItem("mm-intro", "1"); } catch (e) {}
+      if (!seen && (/[?&]motion=1/.test(location.search) || !matchMedia("(prefers-reduced-motion: reduce)").matches)) {
         d.classList.add("is-loading");
         setTimeout(function () { d.classList.remove("is-loading"); }, 7000);
       }
@@ -41,6 +43,7 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="topbar">
+    <span class="topbar-glow" aria-hidden="true"></span>
     <a class="brand" href="#top" aria-label="Moneeb Al Mubarak, home">
       <span>Moneeb</span>
     </a>
@@ -61,7 +64,7 @@
         </div>
       </div>
     </nav>
-    <div class="clocks"><div class="clock" aria-label="Local time in Riyadh"><span class="clock-zone">Riyadh, GMT+3</span><time class="clock-time" data-clock>--:--</time></div><div class="clock clock--you" aria-label="Your local time"><span class="clock-zone">Your time</span><time class="clock-time" data-clock-local>--:--</time></div></div>
+    <div class="clocks"><div class="clock" aria-label="Local time in Riyadh"><span class="clock-zone">Riyadh, GMT+3</span><time class="clock-time" data-clock>--:--</time></div><div class="clock" aria-label="Local time in Khartoum"><span class="clock-zone">Khartoum, GMT+2</span><time class="clock-time" data-clock-tz="Africa/Khartoum">--:--</time></div></div>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span></button>
   </header>
 
@@ -510,14 +513,21 @@
   </main>
 
   <footer id="contact" class="footer">
-    <div class="footer-glow" aria-hidden="true">Moneeb</div>
+    <div class="footer-blobs" aria-hidden="true"><span class="fb-blob fb-blob--a"></span><span class="fb-blob fb-blob--b"></span><span class="fb-blob fb-blob--c"></span></div>
     <div class="wrap">
-      <div class="footer-top">
-        <h2 class="footer-big">Let's build <span class="wave" data-wave>something</span> together</h2>
+      <h2 class="footer-big"><span class="fb-line"><span>Let's build</span></span> <span class="fb-line fb-line--mid"><span class="wave" data-wave>something</span></span> <span class="fb-line fb-line--end"><span>together</span></span></h2>
+      <div class="cities">
         <div class="city">
-          <div class="city-head"><h3>Riyadh</h3><time data-clock>--:--</time></div>
-          <p>Saudi Arabia</p>
+          <h3>Riyadh</h3>
+          <time data-clock>--:--</time>
+          <p>Saudi Arabia, GMT+3</p>
           <button class="copy" type="button" data-copy="+966597669464">+966 59 766 9464</button>
+        </div>
+        <div class="city">
+          <h3>Khartoum</h3>
+          <time data-clock-tz="Africa/Khartoum">--:--</time>
+          <p>Sudan, GMT+2</p>
+          <button class="copy" type="button" data-copy="+249902091401">+249 90 209 1401</button>
         </div>
       </div>
       <nav class="footer-nav" aria-label="Footer">
@@ -554,6 +564,6 @@
   <script src="vendor/gsap/SplitText.min.js" defer></script>
   <script src="vendor/gsap/Flip.min.js" defer></script>
   <script src="vendor/lenis/lenis.min.js" defer></script>
-  <script src="js/site.js?v=37" defer></script>
+  <script src="js/site.js?v=38" defer></script>
 </body>
 </html>
