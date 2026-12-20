@@ -52,7 +52,7 @@ html[lang="ar"] .band-light .display em { color: var(--blue); }
   position: fixed; inset: 0 0 auto 0; z-index: 50; display: flex; align-items: center; gap: .6rem;
   padding: .75rem var(--pad); transition: background .4s, backdrop-filter .4s;
 }
-.topbar.is-solid { background: rgba(10, 19, 34, .72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.topbar.is-solid { background: rgba(10, 19, 34, .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .brand { display: flex; align-items: center; gap: .5rem; font-weight: 600; letter-spacing: -.02em; font-size: 1.1rem; margin-inline-end: .6rem; }
 .brand img { border-radius: 7px; }
 .topnav { display: flex; gap: .4rem; flex: 1; }
@@ -300,16 +300,17 @@ html[lang="ar"] .svc-sample figcaption { letter-spacing: 0; }
 .contact-pop { position: absolute; top: calc(100% + .5rem); inset-inline-end: 0; width: min(300px, 92vw); display: grid; gap: .35rem; padding: .45rem; border-radius: 10px; background: rgba(12, 22, 38, .92); border: 1px solid rgba(255, 255, 255, .12); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .8); transform-origin: top; animation: pop .35s var(--ease); }
 .contact-pop[hidden] { display: none; }
 @keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
-.cp-row { display: grid; gap: .1rem; text-align: start; padding: .6rem .7rem; border-radius: 6px; background: rgba(255, 255, 255, .05); }
+.topnav .contact-pop a, .topnav .contact-pop button { flex: none; max-width: none; width: 100%; }
+.topnav .cp-row, .cp-row { display: grid; gap: .1rem; text-align: start; padding: .6rem .7rem; border-radius: 6px; background: rgba(255, 255, 255, .05); }
 .cp-row .mono { font-size: .68rem; text-transform: uppercase; color: rgba(255, 255, 255, .55); }
 .cp-row strong { font-weight: 500; font-size: .92rem; overflow-wrap: anywhere; }
-.cp-link { padding: .45rem .7rem; border-radius: 6px; background: rgba(255, 255, 255, .05); font-size: .88rem; }
-.cp-row:hover, .cp-link:hover { background: rgba(255, 255, 255, .12); }
-.cp-card { display: grid; gap: .2rem; padding: .8rem; border-radius: 8px; background: #fff; color: var(--ink); }
+.topnav .cp-link, .cp-link { padding: .45rem .7rem; border-radius: 6px; background: rgba(255, 255, 255, .05); font-size: .88rem; }
+.topnav .cp-row:hover, .topnav .cp-link:hover { background: rgba(255, 255, 255, .12); }
+.topnav .cp-card, .cp-card { display: grid; gap: .2rem; padding: .8rem; border-radius: 8px; background: #fff; color: var(--ink); }
 .cp-card img { border-radius: 8px; margin-bottom: 1.2rem; }
 .cp-card .mono { font-size: .68rem; text-transform: uppercase; color: #55617a; }
 .cp-card strong { font-size: 1.2rem; font-weight: 500; letter-spacing: -.02em; }
-.cp-card:hover { background: var(--amber); }
+.topnav .cp-card:hover { background: var(--amber); color: var(--ink); }
 
 /* ---------- Floating call button ---------- */
 .float-cta { position: fixed; z-index: 40; bottom: 1rem; left: 50%; transform: translate(-50%, 160%); transition: transform .6s var(--ease); }
@@ -333,7 +334,7 @@ html[lang="ar"] .svc-sample figcaption { letter-spacing: 0; }
 
 /* ---------- Footer glow word ---------- */
 .footer { position: relative; overflow: hidden; isolation: isolate; }
-.footer-glow { position: absolute; z-index: -1; left: 50%; top: 52%; transform: translate(-50%, -50%); font-weight: 600; font-size: clamp(8rem, 30vw, 30rem); letter-spacing: -.06em; line-height: 1; white-space: nowrap; pointer-events: none; color: transparent; background: linear-gradient(90deg, var(--blue-2), var(--amber), var(--bronze)); -webkit-background-clip: text; background-clip: text; filter: blur(38px); opacity: .45; }
+.footer-glow { position: absolute; z-index: -1; left: 50%; top: 52%; transform: translate(-50%, -50%); font-weight: 600; font-size: clamp(8rem, 30vw, 30rem); letter-spacing: -.06em; line-height: 1; white-space: nowrap; pointer-events: none; color: transparent; background: linear-gradient(90deg, var(--blue-2), var(--amber), var(--bronze)); -webkit-background-clip: text; background-clip: text; filter: blur(30px); opacity: .6; }
 
 /* ---------- Footer ---------- */
 .footer { background: var(--ink); padding: clamp(4rem, 8vw, 6rem) 0 2rem; border-top: 1px solid var(--line); }

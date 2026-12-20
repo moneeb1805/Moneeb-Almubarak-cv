@@ -277,7 +277,7 @@
   /* Phone: each service card shrinks back as the next one slides over it */
   svcMM.add("(max-width: 860px)", () => {
     svcs.slice(0, -1).forEach((s, k) => {
-      gsap.to(s.querySelector(".svc-panel"), { scale: 0.9, opacity: 0.35, ease: "none", scrollTrigger: { trigger: svcs[k + 1], start: "top bottom", end: "top 30%", scrub: true } });
+      gsap.to(s.querySelector(".svc-visual"), { scale: 0.82, opacity: 0.4, transformOrigin: "50% 0%", ease: "none", scrollTrigger: { trigger: svcs[k + 1], start: "top bottom", end: "top 30%", scrub: true } });
     });
   });
 
