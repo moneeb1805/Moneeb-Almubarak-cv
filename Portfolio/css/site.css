@@ -575,3 +575,15 @@ body { background: var(--bg); }
 .lead-sign { margin-top: 1.4rem; display: flex; justify-content: flex-end; }
 .lead-sign span { font-family: "Aref Ruqaa", serif; font-weight: 700; font-size: clamp(2.2rem, 1.5rem + 2vw, 3.4rem); line-height: 1.2; color: var(--bronze); display: inline-block; transform: rotate(-4deg); padding: 0 .2em; }
 @media (max-width: 640px) { .lead-sign { justify-content: flex-start; margin-top: 1rem; } }
+
+/* Project cards: logo on top, one plain line about the project under the name */
+.pcard { background: #fff; }
+.pcard-logo { aspect-ratio: 16 / 8; }
+.pcard-meta { position: static; background: #fff; padding: 1rem 1rem .95rem; }
+.pcard-desc { font-size: .92rem; line-height: 1.4; color: rgba(20, 36, 58, .7); margin: .35rem 0 .7rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.8em; }
+/* Availability badge next to the name */
+.avail { display: inline-flex; align-items: center; gap: .45rem; font-size: .8rem; padding: .3rem .7rem; border-radius: 99px; background: rgba(0, 62, 143, .08); color: var(--blue); white-space: nowrap; }
+.avail i { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 0 rgba(0, 62, 143, .45); animation: availPulse 2s infinite; }
+@keyframes availPulse { 70% { box-shadow: 0 0 0 7px rgba(0, 62, 143, 0); } 100% { box-shadow: 0 0 0 0 rgba(0, 62, 143, 0); } }
+@media (prefers-reduced-motion: reduce) { .avail i { animation: none; } }
+@media (max-width: 640px) { .hero-name { flex-wrap: wrap; gap: .5rem; } }
