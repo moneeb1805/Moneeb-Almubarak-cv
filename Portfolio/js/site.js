@@ -257,7 +257,6 @@
   tl.from(".wordmark", { yPercent: 40, opacity: 0, filter: "blur(18px)", duration: 1.5, clearProps: "filter" }, 0)
     .from(".hero-title .ln > *", { yPercent: 110, filter: "blur(14px)", duration: 1.4, stagger: 0.1, clearProps: "filter" }, 0.2)
     .from(".hero-name, .hero-actions", { y: 18, opacity: 0, duration: 1, stagger: 0.06 }, 0.4)
-    .from(".hero .hero-ar", { clipPath: "inset(0 0 0 100%)", duration: 1.6, ease: "power2.inOut" }, 0.7)
     .from(".tile", { y: 90, opacity: 0, duration: 1.3, stagger: 0.08 }, 0.45);
 
   /* Loader: count to 100, lift away, then play the hero */
@@ -301,6 +300,12 @@
   gsap.utils.toArray("[data-reveal]").forEach((el) => {
     gsap.from(el, { y: 70, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 88%" } });
   });
+
+  /* Arabic signature: written in from right to left, like a pen */
+  const sign = document.querySelector(".lead-sign span");
+  if (sign) {
+    gsap.from(sign, { clipPath: "inset(0 0 0 100%)", duration: 1.8, ease: "power2.inOut", scrollTrigger: { trigger: sign, start: "top 90%" } });
+  }
 
   /* Big circle: pinned, turns and grows with the scroll, the word in the middle flips */
   const orbitEl = document.querySelector(".orbit");
