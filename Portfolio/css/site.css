@@ -449,7 +449,8 @@ a.pcard:hover .pcard-media img { transform: scale(1.06); }
 .loader-name { font-size: clamp(3rem, 12vw, 7rem); font-weight: 600; letter-spacing: -.07em; animation: breathe 1.2s ease-in-out infinite alternate; }
 
 /* Logo: his name set in Syne (Google Fonts) */
-.brand, .wordmark, .cp-name, .loader-name, .brand { letter-spacing: -.03em; }
+.brand, .wordmark, .cp-name, .loader-name { font-family: var(--logo-font); font-weight: 400; }
+.brand { letter-spacing: -.03em; }
 .wordmark { letter-spacing: -.06em; }
 
 /* Booking form, three across */
@@ -665,3 +666,4 @@ body { background: var(--bg); }
 @keyframes vt-out { to { opacity: .4; transform: translateY(-6vh) scale(.97); } }
 @keyframes vt-in { from { clip-path: inset(100% 0 0 0 round 24px); } to { clip-path: inset(0 0 0 0 round 0); } }
 @media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
+.footer-big { padding-bottom: min(14vh, 120px); }
