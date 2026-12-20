@@ -1,4 +1,4 @@
-/* Portfolio v2 motion and interactions. Libraries: GSAP + ScrollTrigger (gsap.com), Lenis (darkroom.engineering). */
+/* Portfolio motion and interactions. Libraries: GSAP with ScrollTrigger, SplitText and Flip (gsap.com), Lenis (darkroom.engineering). */
 (() => {
   const root = document.documentElement;
   const forceMotion = /[?&]motion=1/.test(location.search);
@@ -6,7 +6,7 @@
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches && !forceMotion;
   const hasGsap = !!window.gsap && typeof window.ScrollTrigger === "function";
   const desktop = window.matchMedia("(min-width: 861px)");
-  if (hasGsap) gsap.registerPlugin(ScrollTrigger);
+  if (hasGsap) gsap.registerPlugin(...[window.ScrollTrigger, window.SplitText, window.Flip].filter(Boolean));
 
   /* ---------- Smooth scroll ---------- */
   let lenis = null;
@@ -108,8 +108,6 @@
     });
   }
 
-  document.querySelector(".lang")?.addEventListener("click", () => window.I18N?.set(root.lang === "ar" ? "en" : "ar"));
-
   /* ---------- Riyadh clock ---------- */
   const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", hour12: false });
   const fmtLocal = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -123,11 +121,16 @@
 
   /* ---------- Services accordion ---------- */
   const svcs = Array.from(document.querySelectorAll(".svc"));
-  const openSvc = (el) => svcs.forEach((s) => {
-    const on = s === el;
-    s.classList.toggle("is-open", on);
-    s.querySelector(".svc-tab").setAttribute("aria-expanded", String(on));
-  });
+  let playAi = null;
+  const openSvc = (el) => {
+    const was = el.classList.contains("is-open");
+    svcs.forEach((s) => {
+      const on = s === el;
+      s.classList.toggle("is-open", on);
+      s.querySelector(".svc-tab").setAttribute("aria-expanded", String(on));
+    });
+    if (!was && playAi && el.querySelector("[data-ai-type]")) playAi();
+  };
   svcs.forEach((s) => {
     const tab = s.querySelector(".svc-tab");
     tab.addEventListener("click", () => openSvc(s));
@@ -162,29 +165,18 @@
 
   /* ---------- SEO card: the example AI answer writes itself in, word by word, each time it shows ---------- */
   const aiText = document.querySelector("[data-ai-type]");
-  if (aiText && window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const wrapWords = (node) => {
-      Array.from(node.childNodes).forEach((n) => {
-        if (n.nodeType === 3) {
-          const frag = document.createDocumentFragment();
-          n.textContent.split(/(\s+)/).forEach((w) => {
-            if (!w) return;
-            if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
-            const sp = document.createElement("span"); sp.className = "ai-w"; sp.textContent = w; frag.appendChild(sp);
-          });
-          n.replaceWith(frag);
-        } else if (n.nodeType === 1) wrapWords(n);
-      });
-    };
-    wrapWords(aiText);
-    const words = aiText.querySelectorAll(".ai-w");
+  if (aiText && window.gsap && window.SplitText && !still) {
+    const words = SplitText.create(aiText, { type: "words" }).words;
     const srcs = document.querySelectorAll(".ai-src li");
     const play = () => {
       gsap.timeline()
         .fromTo(words, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.045, ease: "power2.out" })
         .fromTo(srcs, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.08 }, "-=0.2");
     };
-    new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting && en.intersectionRatio > 0.4) play(); }), { threshold: [0, 0.4] }).observe(document.querySelector(".ai-demo"));
+    playAi = play;
+    const seoCard = aiText.closest(".svc");
+    if (window.ScrollTrigger) ScrollTrigger.create({ trigger: ".ai-demo", start: "top 75%", end: "bottom 25%",
+      onEnter: () => (seoCard.classList.contains("is-open") || !desktop.matches) && play(), onEnterBack: () => (seoCard.classList.contains("is-open") || !desktop.matches) && play() });
   }
 
   /* ---------- Floating call button: after the hero, hidden at the booking form ---------- */
@@ -216,22 +208,16 @@
 
   /* ---------- Footer wave word ---------- */
   const wave = document.querySelector("[data-wave]");
-  const splitWave = () => {
-    if (!wave) return;
-    const word = wave.textContent.trim();
-    if (root.lang === "ar") { wave.textContent = word; return; }
-    wave.setAttribute("aria-label", word);
-    wave.innerHTML = word.split("").map((c) => `<span class="ch" aria-hidden="true">${c}</span>`).join("");
-  };
-  splitWave();
-  document.addEventListener("beforelangchange", () => { if (wave) wave.textContent = wave.getAttribute("aria-label") || wave.textContent; });
-  document.addEventListener("langchange", splitWave);
+  if (wave && window.SplitText) {
+    wave.setAttribute("aria-label", wave.textContent.trim());
+    SplitText.create(wave, { type: "chars", charsClass: "ch", aria: "none" });
+  }
 
   /* ---------- Copy phone ---------- */
   const toast = document.querySelector(".toast");
   document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(b.dataset.copy); } catch (e) { return; }
-    toast.textContent = root.lang === "ar" ? "نسخت الرقم" : "Number copied";
+    toast.textContent = "Number copied";
     toast.classList.add("is-on");
     setTimeout(() => toast.classList.remove("is-on"), 1800);
   }));
@@ -294,23 +280,54 @@
   }
   root.dataset.motion = "on";
 
-  /* Hero entrance: lines rise, rule draws, photo settles */
+  /* Hero entrance: the headline lines rise, then the buttons and tiles */
   const tl = gsap.timeline({ defaults: { ease: "expo.out" }, paused: true });
-  tl.from(".wordmark", { yPercent: 40, opacity: 0, filter: "blur(18px)", duration: 1.5, clearProps: "filter" }, 0)
-    .from(".hero-title .ln > *", { yPercent: 110, filter: "blur(14px)", duration: 1.4, stagger: 0.1, clearProps: "filter" }, 0.2)
-    .from(".hero-name, .hero-actions", { y: 18, opacity: 0, duration: 1, stagger: 0.06 }, 0.4)
-    .from(".tile", { y: 90, opacity: 0, duration: 1.3, stagger: 0.08 }, 0.45);
+  tl.from(".hero-title .ln > *", { yPercent: 110, filter: "blur(14px)", duration: 1.4, stagger: 0.1, clearProps: "filter" }, 0)
+    .from(".hero-name, .hero-actions", { y: 18, opacity: 0, duration: 1, stagger: 0.06 }, 0.2)
+    .from(".tile", { y: 90, opacity: 0, duration: 1.3, stagger: 0.08 }, 0.25);
 
-  /* Loader: count to 100, lift away, then play the hero */
+  /* Loader: the name is brushed in as the page really loads (fonts, then everything else),
+     then it flies into its place in the hero with GSAP Flip */
   const loader = document.querySelector(".loader");
+  const wm = document.querySelector(".wordmark .wm-text");
   if (loader && root.classList.contains("is-loading")) {
     const n = loader.querySelector(".loader-n");
-    const c = { v: 0 };
-    gsap.timeline()
-      .to(c, { v: 100, duration: 0.9, ease: "power2.inOut", onUpdate: () => { n.textContent = Math.round(c.v); } })
-      .to(loader, { yPercent: -100, duration: 0.8, ease: "expo.inOut" })
-      .add(() => { endLoader(); gsap.set(loader, { clearProps: "all" }); tl.play(); }, "-=0.35");
-  } else tl.play();
+    const name = loader.querySelector(".loader-name");
+    const prog = { v: 0 };
+    let target = 8;
+    gsap.set(name, { animation: "none", clipPath: "inset(-20% 100% -20% 0)" });
+    const draw = () => { n.textContent = Math.round(prog.v); gsap.set(name, { clipPath: `inset(-20% ${100 - prog.v}% -20% 0)` }); };
+    const chase = () => gsap.to(prog, { v: target, duration: 0.6, ease: "power2.out", overwrite: true, onUpdate: draw });
+    const step = (v) => { target = Math.max(target, v); chase(); };
+    chase();
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => step(55));
+    const loaded = new Promise((r) => (document.readyState === "complete" ? r() : window.addEventListener("load", r, { once: true })));
+    const capped = new Promise((r) => setTimeout(r, 3200));
+    Promise.race([loaded, capped]).then(() => {
+      target = 100;
+      gsap.to(prog, { v: 100, duration: 0.5, ease: "power2.inOut", overwrite: true, onUpdate: draw, onComplete: finish });
+    });
+    function finish() {
+      const done = () => { endLoader(); gsap.set([loader, name], { clearProps: "all" }); if (wm) gsap.set(wm, { opacity: 1 }); };
+      const r = wm && wm.getBoundingClientRect();
+      const inView = r && r.bottom > 0 && r.top < innerHeight;
+      if (window.Flip && inView) {
+        gsap.set(wm, { opacity: 0 });
+        gsap.timeline({ onComplete: done })
+          .to(n, { opacity: 0, duration: 0.25 }, 0)
+          .add(Flip.fit(name, wm, { duration: 1.1, ease: "expo.inOut", scale: true }), 0.1)
+          .to(loader, { backgroundColor: "rgba(244, 247, 252, 0)", duration: 0.8, ease: "power2.inOut" }, 0.35)
+          .add(() => tl.play(), 0.7);
+      } else {
+        gsap.timeline({ onComplete: done })
+          .to(loader, { yPercent: -100, duration: 0.8, ease: "expo.inOut" })
+          .add(() => tl.play(), "-=0.35");
+      }
+    }
+  } else {
+    gsap.from(".wordmark", { yPercent: 30, opacity: 0, duration: 1.3, ease: "expo.out" });
+    tl.play();
+  }
 
   /* Cursor: a dot that follows the mouse and grows over links */
   const cursor = document.querySelector(".cursor");
@@ -320,19 +337,6 @@
     window.addEventListener("mousemove", (e) => { root.classList.add("has-cursor"); qx(e.clientX); qy(e.clientY); }, { passive: true });
     document.addEventListener("mouseleave", () => root.classList.remove("has-cursor"));
     document.addEventListener("mouseover", (e) => cursor.classList.toggle("is-big", !!e.target.closest("a, button, summary, select, input, textarea")));
-  }
-
-  /* Scramble the role line once */
-  const scr = document.querySelector("[data-scramble]");
-  if (scr && root.lang !== "ar") {
-    const final = scr.textContent;
-    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-    let f = 0;
-    const id = setInterval(() => {
-      f += 1;
-      scr.textContent = final.split("").map((c, i) => (i < f || c === " " ? c : chars[(i * 7 + f) % chars.length])).join("");
-      if (f >= final.length) { clearInterval(id); scr.textContent = final; }
-    }, 28);
   }
 
   /* Photo drifts slower than the page */
@@ -386,33 +390,10 @@
   }
 
   /* Headings: words rise in as they enter */
-  const splitWords = (el) => {
-    el.querySelectorAll(".w").forEach((w) => w.replaceWith(document.createTextNode(w.textContent)));
-    el.normalize();
-    const walk = (node) => {
-      Array.from(node.childNodes).forEach((n) => {
-        if (n.nodeType === 3 && n.nodeValue.trim()) {
-          const frag = document.createDocumentFragment();
-          n.nodeValue.split(/(\s+)/).forEach((part) => {
-            if (!part) return;
-            if (/^\s+$/.test(part)) frag.appendChild(document.createTextNode(part));
-            else { const s = document.createElement("span"); s.className = "w"; s.textContent = part; frag.appendChild(s); }
-          });
-          n.replaceWith(frag);
-        } else if (n.nodeType === 1) walk(n);
-      });
-    };
-    walk(el);
-  };
-  const heads = document.querySelectorAll(".reveal-words");
-  heads.forEach((h) => {
-    splitWords(h);
-    gsap.from(h.querySelectorAll(".w"), { yPercent: 60, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.05, scrollTrigger: { trigger: h, start: "top 85%" } });
+  if (window.SplitText) document.querySelectorAll(".reveal-words").forEach((h) => {
+    SplitText.create(h, { type: "words", wordsClass: "w", autoSplit: true, onSplit: (self) =>
+      gsap.from(self.words, { yPercent: 60, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.05, scrollTrigger: { trigger: h, start: "top 85%" } }) });
   });
-  document.addEventListener("beforelangchange", () => heads.forEach((h) => {
-    h.querySelectorAll(".w").forEach((w) => w.replaceWith(document.createTextNode(w.textContent)));
-    h.normalize();
-  }));
 
   /* Marquee speeds up with scroll velocity */
   const tracks = Array.from(document.querySelectorAll(".work .marquee-track"));
@@ -462,8 +443,4 @@
   /* Footer heading rises */
   gsap.from(".footer-big", { y: 60, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: ".footer", start: "top 85%" } });
 
-  document.addEventListener("langchange", () => {
-    heads.forEach((h) => { splitWords(h); gsap.set(h.querySelectorAll(".w"), { yPercent: 0, opacity: 1 }); });
-    ScrollTrigger.refresh();
-  });
 })();

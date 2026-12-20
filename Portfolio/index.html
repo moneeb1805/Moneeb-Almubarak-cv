@@ -27,13 +27,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&amp;family=Inter+Tight:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=Doto:wght@600;800&amp;family=Syne:wght@700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=IBM+Plex+Sans:ital,wght@1,400;1,500&amp;display=swap" rel="stylesheet"/>
 <link href="vendor/lenis/lenis.css" rel="stylesheet"/>
 <link href="css/fonts.css" rel="stylesheet"/>
-<link href="css/site.css?v=36" rel="stylesheet"/>
+<link href="css/site.css?v=37" rel="stylesheet"/>
   <script>
     (function () {
       var d = document.documentElement;
       if (/[?&]motion=1/.test(location.search) || !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         d.classList.add("is-loading");
-        setTimeout(function () { d.classList.remove("is-loading"); }, 4000);
+        setTimeout(function () { d.classList.remove("is-loading"); }, 7000);
       }
     })();
   </script>
@@ -79,7 +79,7 @@
     <section id="top" class="hero" aria-label="Introduction">
       <div class="hero-bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
       <div class="wrap hero-inner">
-        <p class="wordmark" aria-label="Moneeb Al Mubarak"><span class="wm-text" data-no-i18n>Moneeb</span></p>
+        <p class="wordmark" aria-label="Moneeb Al Mubarak"><span class="wm-text">Moneeb</span></p>
         <div class="hero-head">
           <p class="hero-name"><span>Moneeb Al Mubarak</span></p>
           <h1 class="hero-title"><span class="ln"><span>Design, development and growth</span></span> <span class="ln"><em><span class="tw">for brands that want to be</span> <span class="rot" data-rot-en="found.|chosen.|remembered."><span class="rot-w">found.</span></span></em></span></h1>
@@ -551,7 +551,9 @@
   <p class="toast" role="status" aria-live="polite"></p>
   <script src="vendor/gsap/gsap.min.js" defer></script>
   <script src="vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/gsap/SplitText.min.js" defer></script>
+  <script src="vendor/gsap/Flip.min.js" defer></script>
   <script src="vendor/lenis/lenis.min.js" defer></script>
-  <script src="js/site.js?v=36" defer></script>
+  <script src="js/site.js?v=37" defer></script>
 </body>
 </html>
