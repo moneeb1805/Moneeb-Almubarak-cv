@@ -671,3 +671,11 @@ body { background: var(--bg); }
   .pj-visual { aspect-ratio: 16 / 9; }
   .pj-hero { padding-top: 9.5rem; }
 }
+
+/* Vermilion accent: used sparingly on headline emphasis, booking buttons and big numbers */
+:root { --verm: #ff4d2e; --verm-text: #e63b1c; --verm-btn: #d9361a; --verm-btn-hover: #b82d14; }
+.display em, .hero .hero-title em, .process .display em, .work-head .display em, .cta .display em, .footer-big em { color: var(--verm-text); }
+.bigstats strong, .stats strong { color: var(--verm-text); }
+.pill--book, .menu .menu-cta, .float-book, .topnav a.topnav-cta[href$="#book"] { background: var(--verm-btn); color: #fff; }
+.pill--book:hover, .menu .menu-cta:hover, .float-book:hover, .topnav a.topnav-cta[href$="#book"]:hover { background: var(--verm-btn-hover); color: #fff; }
+.pill--book:focus-visible, .topnav a.topnav-cta[href$="#book"]:focus-visible { outline-color: var(--blue); }
