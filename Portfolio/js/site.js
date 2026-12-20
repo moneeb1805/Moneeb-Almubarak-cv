@@ -1,0 +1,228 @@
+/* Portfolio v2 motion and interactions. Libraries: GSAP + ScrollTrigger (gsap.com), Lenis (darkroom.engineering). */
+(() => {
+  const root = document.documentElement;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hasGsap = typeof window.gsap === "function" && typeof window.ScrollTrigger === "function";
+  const desktop = window.matchMedia("(min-width: 861px)");
+  if (hasGsap) gsap.registerPlugin(ScrollTrigger);
+
+  /* ---------- Smooth scroll ---------- */
+  let lenis = null;
+  if (!still && typeof window.Lenis === "function") {
+    lenis = new Lenis({ lerp: 0.09, anchors: { offset: -70 }, autoRaf: !hasGsap });
+    if (hasGsap) {
+      lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add((t) => lenis.raf(t * 1000));
+      gsap.ticker.lagSmoothing(0);
+    }
+    window.lenis = lenis;
+  }
+  const goTo = (target) => {
+    if (lenis) lenis.scrollTo(target, { offset: -70 });
+    else target.scrollIntoView({ behavior: still ? "auto" : "smooth" });
+  };
+
+  /* ---------- Top bar and menu ---------- */
+  const bar = document.querySelector(".topbar");
+  const onScroll = () => bar.classList.toggle("is-solid", window.scrollY > 40);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  const menu = document.getElementById("menu");
+  const menuBtn = document.querySelector(".menu-btn");
+  const setMenu = (open) => {
+    menu.classList.toggle("is-open", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    if (lenis) open ? lenis.stop() : lenis.start();
+    document.body.style.overflow = open ? "hidden" : "";
+  };
+  menuBtn.addEventListener("click", () => setMenu(!menu.classList.contains("is-open")));
+  menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("is-open")) setMenu(false); });
+
+  document.querySelectorAll('a[href^="#"]').forEach((a) => {
+    a.addEventListener("click", (e) => {
+      const id = a.getAttribute("href");
+      const target = id.length > 1 && document.querySelector(id);
+      if (!target) return;
+      e.preventDefault();
+      goTo(target);
+    });
+  });
+
+  document.querySelector(".lang")?.addEventListener("click", () => window.I18N?.set(root.lang === "ar" ? "en" : "ar"));
+
+  /* ---------- Riyadh clock ---------- */
+  const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", hour12: false });
+  const tick = () => document.querySelectorAll("[data-clock]").forEach((t) => { t.textContent = fmt.format(new Date()); });
+  tick();
+  setInterval(tick, 15000);
+  document.querySelectorAll("[data-year]").forEach((y) => { y.textContent = new Date().getFullYear(); });
+
+  /* ---------- Services accordion ---------- */
+  const svcs = Array.from(document.querySelectorAll(".svc"));
+  const openSvc = (el) => svcs.forEach((s) => {
+    const on = s === el;
+    s.classList.toggle("is-open", on);
+    s.querySelector(".svc-tab").setAttribute("aria-expanded", String(on));
+  });
+  svcs.forEach((s) => {
+    const tab = s.querySelector(".svc-tab");
+    tab.addEventListener("click", () => openSvc(s));
+    tab.addEventListener("mouseenter", () => { if (desktop.matches) openSvc(s); });
+  });
+
+  /* ---------- Process steps ---------- */
+  const labels = Array.from(document.querySelectorAll(".process-labels li"));
+  const steps = Array.from(document.querySelectorAll(".pstep"));
+  const roll = document.querySelector(".dcol--roll");
+  let stepNow = -1;
+  const showStep = (i) => {
+    if (i === stepNow) return;
+    stepNow = i;
+    labels.forEach((l, k) => l.classList.toggle("is-on", k === i));
+    steps.forEach((s, k) => s.classList.toggle("is-on", k === i));
+    if (roll) roll.style.transform = `translateY(${-i * 0.8}em)`;
+  };
+
+  /* ---------- Footer wave word ---------- */
+  const wave = document.querySelector("[data-wave]");
+  const splitWave = () => {
+    if (!wave) return;
+    const word = wave.textContent.trim();
+    if (root.lang === "ar") { wave.textContent = word; return; }
+    wave.setAttribute("aria-label", word);
+    wave.innerHTML = word.split("").map((c) => `<span class="ch" aria-hidden="true">${c}</span>`).join("");
+  };
+  splitWave();
+  document.addEventListener("beforelangchange", () => { if (wave) wave.textContent = wave.getAttribute("aria-label") || wave.textContent; });
+  document.addEventListener("langchange", splitWave);
+
+  /* ---------- Copy phone ---------- */
+  const toast = document.querySelector(".toast");
+  document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); } catch (e) { return; }
+    toast.textContent = root.lang === "ar" ? "نسخت الرقم" : "Number copied";
+    toast.classList.add("is-on");
+    setTimeout(() => toast.classList.remove("is-on"), 1800);
+  }));
+
+  /* ---------- Flip cards ---------- */
+  const flipSrc = Array.from(document.querySelectorAll(".pcard-media img")).slice(0, 8).map((i) => i.getAttribute("src"));
+  let flipAt = 4;
+  const flip = (btn) => {
+    if (btn.classList.contains("is-flipping")) return;
+    btn.classList.add("is-flipping");
+    setTimeout(() => {
+      btn.querySelector("img").src = flipSrc[flipAt++ % flipSrc.length];
+      btn.classList.remove("is-flipping");
+    }, still ? 0 : 420);
+  };
+  document.querySelectorAll(".flip").forEach((b) => b.addEventListener("click", () => flip(b)));
+
+  /* ---------- Rolling stats ---------- */
+  const stats = document.querySelectorAll(".stats strong[data-count]");
+
+  if (!hasGsap || still) {
+    showStep(0);
+    return;
+  }
+
+  /* Hero entrance: lines rise, rule draws, photo settles */
+  const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+  tl.from(".hero-title .ln > *", { yPercent: 110, duration: 1.3, stagger: 0.1 }, 0.15)
+    .from(".hero-rule", { scaleX: 0, duration: 1.4 }, 0)
+    .from(".hero-photo", { y: 60, opacity: 0, duration: 1.6 }, 0.1)
+    .from(".hero-top > *, .hero-name, .hero-actions, .hero-social", { y: 18, opacity: 0, duration: 1, stagger: 0.06 }, 0.35);
+
+  /* Scramble the role line once */
+  const scr = document.querySelector("[data-scramble]");
+  if (scr && root.lang !== "ar") {
+    const final = scr.textContent;
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    let f = 0;
+    const id = setInterval(() => {
+      f += 1;
+      scr.textContent = final.split("").map((c, i) => (i < f || c === " " ? c : chars[(i * 7 + f) % chars.length])).join("");
+      if (f >= final.length) { clearInterval(id); scr.textContent = final; }
+    }, 28);
+  }
+
+  /* Photo drifts slower than the page */
+  gsap.to(".hero-photo", { yPercent: 12, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+
+  /* Headings: words rise in as they enter */
+  const splitWords = (el) => {
+    el.querySelectorAll(".w").forEach((w) => w.replaceWith(document.createTextNode(w.textContent)));
+    el.normalize();
+    const walk = (node) => {
+      Array.from(node.childNodes).forEach((n) => {
+        if (n.nodeType === 3 && n.nodeValue.trim()) {
+          const frag = document.createDocumentFragment();
+          n.nodeValue.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) frag.appendChild(document.createTextNode(part));
+            else { const s = document.createElement("span"); s.className = "w"; s.textContent = part; frag.appendChild(s); }
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1) walk(n);
+      });
+    };
+    walk(el);
+  };
+  const heads = document.querySelectorAll(".reveal-words");
+  heads.forEach((h) => {
+    splitWords(h);
+    gsap.from(h.querySelectorAll(".w"), { yPercent: 60, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.05, scrollTrigger: { trigger: h, start: "top 85%" } });
+  });
+  document.addEventListener("beforelangchange", () => heads.forEach((h) => {
+    h.querySelectorAll(".w").forEach((w) => w.replaceWith(document.createTextNode(w.textContent)));
+    h.normalize();
+  }));
+
+  /* Marquee speeds up with scroll velocity */
+  const tracks = Array.from(document.querySelectorAll(".work .marquee-track"));
+  ScrollTrigger.create({
+    trigger: ".work", start: "top bottom", end: "bottom top",
+    onUpdate: (self) => {
+      const boost = Math.min(4, 1 + Math.abs(self.getVelocity()) / 900);
+      tracks.forEach((t) => t.getAnimations().forEach((a) => { a.playbackRate = boost; }));
+    },
+  });
+  setInterval(() => tracks.forEach((t) => t.getAnimations().forEach((a) => { a.playbackRate += (1 - a.playbackRate) * 0.25; })), 120);
+
+  /* Services slide up into place */
+  gsap.from(".svc", { yPercent: 18, opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: ".services", start: "top 80%" } });
+
+  /* Process: pinned on desktop, each slice of scroll shows one step */
+  const mm = gsap.matchMedia();
+  mm.add("(min-width: 861px)", () => {
+    showStep(0);
+    ScrollTrigger.create({
+      trigger: ".process", start: "top top", end: () => `+=${window.innerHeight * 2.6}`, pin: true, scrub: true, invalidateOnRefresh: true,
+      onUpdate: (self) => showStep(Math.min(steps.length - 1, Math.floor(self.progress * steps.length))),
+    });
+  });
+  mm.add("(max-width: 860px)", () => showStep(0));
+
+  /* Stats count up */
+  stats.forEach((el) => {
+    const end = Number(el.dataset.count);
+    const obj = { v: 0 };
+    gsap.to(obj, { v: end, duration: 1.6, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 90%" }, onUpdate: () => { el.textContent = `${Math.round(obj.v)}+`; } });
+  });
+
+  /* Flip cards turn on their own every few seconds */
+  const flips = Array.from(document.querySelectorAll(".flip"));
+  let fi = 0;
+  setInterval(() => { if (!document.hidden) flip(flips[fi++ % flips.length]); }, 2600);
+
+  /* Footer heading rises */
+  gsap.from(".footer-big", { y: 60, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: ".footer", start: "top 85%" } });
+
+  document.addEventListener("langchange", () => {
+    heads.forEach((h) => { splitWords(h); gsap.set(h.querySelectorAll(".w"), { yPercent: 0, opacity: 1 }); });
+    ScrollTrigger.refresh();
+  });
+})();
