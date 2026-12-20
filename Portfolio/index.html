@@ -27,7 +27,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=IBM+Plex+Sans:ital,wght@1,400;1,500&amp;display=swap" rel="stylesheet"/>
 <link href="vendor/lenis/lenis.css" rel="stylesheet"/>
 <link href="css/fonts.css" rel="stylesheet"/>
-<link href="css/site.css?v=24" rel="stylesheet"/>
+<link href="css/site.css?v=25" rel="stylesheet"/>
+  <script>
+    (function () {
+      var d = document.documentElement;
+      if (/[?&]motion=1/.test(location.search) || !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        d.classList.add("is-loading");
+        setTimeout(function () { d.classList.remove("is-loading"); }, 4000);
+      }
+    })();
+  </script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +49,16 @@
       <a href="#about">About</a>
       <a href="#work">Work</a>
       <a href="#services">Services</a>
-      <a class="topnav-cta" href="#book">Book a call</a>
+      <div class="contact-wrap">
+        <button class="topnav-cta" type="button" aria-expanded="false" aria-controls="contact-pop">Contact</button>
+        <div id="contact-pop" class="contact-pop" hidden>
+          <a class="cp-row" href="mailto:moneeb.mubarak@gmail.com"><span class="mono">Email</span><strong>moneeb.mubarak@gmail.com</strong></a>
+          <button class="cp-row" type="button" data-copy="+966597669464"><span class="mono">Phone</span><strong dir="ltr">+966 59 766 9464</strong></button>
+          <a class="cp-link" href="#book">Book a call</a>
+          <a class="cp-link" href="https://wa.me/966597669464" target="_blank" rel="noopener noreferrer">WhatsApp chat</a>
+          <a class="cp-card" href="#book"><img src="assets/logo/mark.svg" width="36" height="36" alt="" /><span class="mono">Tell me about your project</span><strong>Send a message</strong></a>
+        </div>
+      </div>
     </nav>
     <button class="lang" type="button" lang="ar" aria-label="Switch to Arabic">عربي</button>
     <div class="clock" aria-label="Local time in Riyadh"><span class="clock-zone">Riyadh, GMT+3</span><time class="clock-time" data-clock>--:--</time></div>
@@ -68,7 +86,7 @@
       <div class="hero-foot">
         <div class="hero-rule" aria-hidden="true"></div>
         <div class="hero-top">
-          <p class="mono hero-role" data-scramble>Designer &amp; developer · Riyadh</p>
+          <p class="mono hero-role"><span data-scramble>Designer &amp; developer · Riyadh</span></p>
           <p class="hero-svc-title">Services</p>
           <div class="hero-svc">
             <p>Brand</p>
@@ -106,7 +124,7 @@
 
     <section id="services" class="services" aria-label="Services">
       <ul class="svc-list">
-        <li class="svc svc--web is-open" data-i="0">
+        <li class="svc svc--web is-open" style="--i:0" data-i="0">
           <button class="svc-tab" type="button" aria-expanded="true" aria-controls="svc-web"><span class="svc-n">01</span><span class="svc-label">Web design &amp; development</span></button>
           <div class="svc-panel" id="svc-web">
             <div class="svc-copy">
@@ -118,7 +136,7 @@
             </div>
             <div class="svc-visual"><div class="svc-shots" aria-hidden="true"><img src="assets/projects/exemplar-center.jpg" alt="" loading="lazy" /><img src="assets/projects/mustakbal.jpg" alt="" loading="lazy" /><img src="assets/projects/full-house.jpg" alt="" loading="lazy" /></div></div>
           </div>
-        </li><li class="svc svc--brand" data-i="1">
+        </li><li class="svc svc--brand" style="--i:1" data-i="1">
           <button class="svc-tab" type="button" aria-expanded="false" aria-controls="svc-brand"><span class="svc-n">02</span><span class="svc-label">Branding &amp; identity</span></button>
           <div class="svc-panel" id="svc-brand">
             <div class="svc-copy">
@@ -130,7 +148,7 @@
             </div>
             <figure class="svc-visual svc-sample"><img src="assets/concepts/brand.svg" alt="Concept sample: a brand identity for a fictional coffee shop" loading="lazy" width="800" height="500" /><figcaption class="mono">Concept sample</figcaption></figure>
           </div>
-        </li><li class="svc svc--ads" data-i="2">
+        </li><li class="svc svc--ads" style="--i:2" data-i="2">
           <button class="svc-tab" type="button" aria-expanded="false" aria-controls="svc-ads"><span class="svc-n">03</span><span class="svc-label">Paid ads</span></button>
           <div class="svc-panel" id="svc-ads">
             <div class="svc-copy">
@@ -142,7 +160,7 @@
             </div>
             <figure class="svc-visual svc-sample"><img src="assets/concepts/ads.svg" alt="Concept sample: a social ad and campaign plan for a fictional coffee shop" loading="lazy" width="800" height="500" /><figcaption class="mono">Concept sample</figcaption></figure>
           </div>
-        </li><li class="svc svc--seo" data-i="3">
+        </li><li class="svc svc--seo" style="--i:3" data-i="3">
           <button class="svc-tab" type="button" aria-expanded="false" aria-controls="svc-seo"><span class="svc-n">04</span><span class="svc-label">SEO &amp; AI search</span></button>
           <div class="svc-panel" id="svc-seo">
             <div class="svc-copy">
@@ -351,6 +369,7 @@
   </main>
 
   <footer id="contact" class="footer">
+    <div class="footer-glow" aria-hidden="true">Moneeb</div>
     <div class="wrap">
       <div class="footer-top">
         <h2 class="footer-big">Let's build <span class="wave" data-wave>something</span> together</h2>
@@ -381,11 +400,17 @@
     </div>
   </footer>
 
+  <div class="float-cta">
+    <a class="float-wa" href="https://wa.me/966597669464" target="_blank" rel="noopener noreferrer">Message me <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.43-9.91 9.88 0 1.74.46 3.44 1.33 4.94L2 22l5.33-1.4a9.93 9.93 0 0 0 4.71 1.2h.01c5.46 0 9.91-4.43 9.91-9.88C21.96 6.43 17.5 2 12.04 2Z"/></svg></a>
+    <a class="float-book" href="#book">Book a call</a>
+  </div>
+  <div class="loader" aria-hidden="true"><img src="assets/logo/mark.svg" width="44" height="44" alt="" /><span class="loader-n mono">0</span></div>
+  <div class="cursor" aria-hidden="true"></div>
   <p class="toast" role="status" aria-live="polite"></p>
   <script src="vendor/gsap/gsap.min.js" defer></script>
   <script src="vendor/gsap/ScrollTrigger.min.js" defer></script>
   <script src="vendor/lenis/lenis.min.js" defer></script>
-  <script src="js/i18n.js?v=24" defer></script>
-  <script src="js/site.js?v=24" defer></script>
+  <script src="js/i18n.js?v=25" defer></script>
+  <script src="js/site.js?v=25" defer></script>
 </body>
 </html>

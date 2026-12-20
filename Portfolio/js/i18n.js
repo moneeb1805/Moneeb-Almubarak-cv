@@ -93,7 +93,7 @@
     "Ready for more customers": "جاهز تجيب عملاء أكثر", "online?": "أونلاين؟", "Chat on WhatsApp": "كلمني واتساب",
     "Let's build": "خلنا نبني", "something": "شي", "together": "سوا", "Riyadh": "الرياض", "Saudi Arabia": "السعودية",
     "Classic version": "النسخة القديمة", "Contact me": "تواصل معي", "Moneeb Al Mubarak. All rights reserved.": "منيب المبارك. جميع الحقوق محفوظة.",
-    "Moneeb": "منيب",
+    "Moneeb": "منيب", "Contact": "تواصل", "Email": "الإيميل", "Phone": "الجوال", "WhatsApp chat": "محادثة واتساب", "Tell me about your project": "كلمني عن مشروعك", "Send a message": "أرسل رسالة", "Message me": "راسلني",
     "Concept sample": "نموذج توضيحي",
     "How long does a project take?": "كم ياخذ المشروع وقت؟",
     "Speed is one of the reasons clients pick me. You get a clear timeline before we start, short stages so you see progress often, and quick replies the whole way.": "السرعة من أهم الأسباب اللي يختارني عشانها العملاء. تاخذ جدول زمني واضح قبل ما نبدأ، ومراحل قصيرة تشوف فيها التقدم أول بأول، وردود سريعة طول الطريق.",
