@@ -570,3 +570,8 @@ body { background: var(--bg); }
 .wordmark { padding-inline-start: .06em; }
 .wordmark { padding-inline-start: .14em; }
 .tile.t4 { background: #fff3dc; color: var(--ink); }
+
+/* Arabic signature: signs off the about paragraph */
+.lead-sign { margin-top: 1.4rem; display: flex; justify-content: flex-end; }
+.lead-sign span { font-family: "Aref Ruqaa", serif; font-weight: 700; font-size: clamp(2.2rem, 1.5rem + 2vw, 3.4rem); line-height: 1.2; color: var(--bronze); display: inline-block; transform: rotate(-4deg); padding: 0 .2em; }
+@media (max-width: 640px) { .lead-sign { justify-content: flex-start; margin-top: 1rem; } }
