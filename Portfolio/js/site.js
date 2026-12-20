@@ -4,7 +4,7 @@
   const forceMotion = /[?&]motion=1/.test(location.search);
   if (forceMotion) root.classList.add("force-motion");
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches && !forceMotion;
-  const hasGsap = typeof window.gsap === "function" && typeof window.ScrollTrigger === "function";
+  const hasGsap = !!window.gsap && typeof window.ScrollTrigger === "function";
   const desktop = window.matchMedia("(min-width: 861px)");
   if (hasGsap) gsap.registerPlugin(ScrollTrigger);
 
