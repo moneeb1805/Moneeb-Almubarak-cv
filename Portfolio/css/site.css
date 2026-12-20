@@ -95,7 +95,7 @@ html[lang="ar"] .band-light .display em { color: var(--blue); }
 .hero-marks i:nth-child(3n+1) { justify-self: start; } .hero-marks i:nth-child(3n) { justify-self: end; }
 .hero-marks i:nth-child(n+4) { align-self: end; }
 .hero-photo { position: absolute; z-index: -1; bottom: 0; inset-inline-end: clamp(1rem, 13vw, 16rem); width: min(42vw, 620px); }
-.hero-photo img { width: 100%; filter: drop-shadow(0 30px 60px rgba(0, 0, 0, .45)); -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%); mask-image: linear-gradient(to bottom, #000 70%, transparent 100%); }
+.hero-photo img { width: 100%; -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%), linear-gradient(to left, transparent 0, #000 14%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, #000 70%, transparent 100%), linear-gradient(to left, transparent 0, #000 14%); mask-composite: intersect; }
 .hero-foot { padding: 0 var(--pad) clamp(1.2rem, 3vw, 2rem); }
 .hero-rule { height: 1px; background: rgba(255, 255, 255, .45); transform-origin: left; }
 html[dir="rtl"] .hero-rule { transform-origin: right; }

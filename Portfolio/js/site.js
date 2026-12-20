@@ -11,7 +11,7 @@
   /* ---------- Smooth scroll ---------- */
   let lenis = null;
   if (!still && typeof window.Lenis === "function") {
-    lenis = new Lenis({ lerp: 0.09, anchors: { offset: -70 }, autoRaf: !hasGsap });
+    lenis = new Lenis({ lerp: 0.09, autoRaf: !hasGsap });
     if (hasGsap) {
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add((t) => lenis.raf(t * 1000));
