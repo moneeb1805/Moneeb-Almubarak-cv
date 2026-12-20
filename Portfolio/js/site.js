@@ -145,6 +145,48 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !cPop.hidden) { setPop(false); cBtn.focus(); } });
   }
 
+  /* ---------- Services dropdown: grouped list, each item opens its service ---------- */
+  const sBtn = document.querySelector(".svc-wrap .topnav-btn");
+  const sPop = document.getElementById("svc-pop");
+  if (sBtn && sPop) {
+    const setS = (open) => { sPop.hidden = !open; sBtn.setAttribute("aria-expanded", String(open)); };
+    sBtn.addEventListener("click", (e) => { e.stopPropagation(); setS(sPop.hidden); });
+    sPop.querySelectorAll("[data-svc]").forEach((a) => a.addEventListener("click", () => {
+      const li = document.querySelector(".svc--" + a.dataset.svc);
+      setS(false);
+      if (li) openSvc(li);
+    }));
+    document.addEventListener("click", (e) => { if (!sPop.hidden && !e.target.closest(".svc-wrap")) setS(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sPop.hidden) { setS(false); sBtn.focus(); } });
+  }
+
+  /* ---------- SEO card: the example AI answer writes itself in, word by word, each time it shows ---------- */
+  const aiText = document.querySelector("[data-ai-type]");
+  if (aiText && window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const wrapWords = (node) => {
+      Array.from(node.childNodes).forEach((n) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach((w) => {
+            if (!w) return;
+            if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
+            const sp = document.createElement("span"); sp.className = "ai-w"; sp.textContent = w; frag.appendChild(sp);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1) wrapWords(n);
+      });
+    };
+    wrapWords(aiText);
+    const words = aiText.querySelectorAll(".ai-w");
+    const srcs = document.querySelectorAll(".ai-src li");
+    const play = () => {
+      gsap.timeline()
+        .fromTo(words, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.045, ease: "power2.out" })
+        .fromTo(srcs, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.08 }, "-=0.2");
+    };
+    new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting && en.intersectionRatio > 0.4) play(); }), { threshold: [0, 0.4] }).observe(document.querySelector(".ai-demo"));
+  }
+
   /* ---------- Floating call button: after the hero, hidden at the booking form ---------- */
   const floatCta = document.querySelector(".float-cta");
   const heroEl = document.querySelector(".hero");
