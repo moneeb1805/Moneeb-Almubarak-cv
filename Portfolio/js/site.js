@@ -311,14 +311,19 @@
       const done = () => { endLoader(); gsap.set([loader, name], { clearProps: "all" }); if (wm) gsap.set(wm, { opacity: 1 }); };
       const r = wm && wm.getBoundingClientRect();
       const inView = r && r.bottom > 0 && r.top < innerHeight;
+      let flew = false;
       if (window.Flip && inView) {
-        gsap.set(wm, { opacity: 0 });
-        gsap.timeline({ onComplete: done })
-          .to(n, { opacity: 0, duration: 0.25 }, 0)
-          .add(Flip.fit(name, wm, { duration: 1.1, ease: "expo.inOut", scale: true }), 0.1)
-          .to(loader, { backgroundColor: "rgba(244, 247, 252, 0)", duration: 0.8, ease: "power2.inOut" }, 0.35)
-          .add(() => tl.play(), 0.7);
-      } else {
+        try {
+          gsap.set(wm, { opacity: 0 });
+          gsap.timeline({ onComplete: done })
+            .to(n, { opacity: 0, duration: 0.25 }, 0)
+            .add(Flip.fit(name, wm, { duration: 1.1, ease: "expo.inOut", scale: true }), 0.1)
+            .to(loader, { backgroundColor: "rgba(244, 247, 252, 0)", duration: 0.8, ease: "power2.inOut" }, 0.35)
+            .add(() => tl.play(), 0.7);
+          flew = true;
+        } catch (err) { document.title = "DBG " + err.message; gsap.set(wm, { opacity: 1 }); }
+      }
+      if (!flew) {
         gsap.timeline({ onComplete: done })
           .to(loader, { yPercent: -100, duration: 0.8, ease: "expo.inOut" })
           .add(() => tl.play(), "-=0.35");
@@ -328,6 +333,8 @@
     gsap.from(".wordmark", { yPercent: 30, opacity: 0, duration: 1.3, ease: "expo.out" });
     tl.play();
   }
+  /* Safety net: if anything above stalls, show the page anyway */
+  setTimeout(() => { if (!tl.isActive() && tl.progress() === 0) { endLoader(); if (wm) gsap.set(wm, { opacity: 1 }); tl.play(); } }, 6000);
 
   /* Cursor: a dot that follows the mouse and grows over links */
   const cursor = document.querySelector(".cursor");
