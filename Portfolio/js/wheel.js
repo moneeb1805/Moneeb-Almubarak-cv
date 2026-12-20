@@ -100,8 +100,8 @@
     creativeEffect: {
       limitProgress: 3,
       perspective: true,
-      prev: { translate: ["-74%", "16%", -160], rotate: [0, 0, -13], opacity: 0.55, origin: "center bottom" },
-      next: { translate: ["74%", "16%", -160], rotate: [0, 0, 13], opacity: 0.55, origin: "center bottom" },
+      prev: { translate: ["-74%", "16%", -160], rotate: [0, 0, -13], scale: 0.86, opacity: 0.55, origin: "center bottom" },
+      next: { translate: ["74%", "16%", -160], rotate: [0, 0, 13], scale: 0.86, opacity: 0.55, origin: "center bottom" },
     },
     on: { slideChange(s) { show(s.realIndex); } },
   });
