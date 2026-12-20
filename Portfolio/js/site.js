@@ -295,21 +295,19 @@
     const name = loader.querySelector(".loader-name");
     const prog = { v: 0 };
     let target = 8;
-    gsap.set(name, { animation: "none", clipPath: "inset(-20% 100% -20% 0)" });
-    const draw = () => { n.textContent = Math.round(prog.v); gsap.set(name, { clipPath: `inset(-20% ${100 - prog.v}% -20% 0)` }); };
-    const chase = () => gsap.to(prog, { v: target, duration: 0.6, ease: "power2.out", overwrite: true, onUpdate: draw });
-    const step = (v) => { target = Math.max(target, v); chase(); };
+    gsap.set(name, { animation: "none", clipPath: "inset(-20% 100% -20% -10%)" });
+    const draw = () => { n.textContent = Math.round(prog.v); gsap.set(name, { clipPath: `inset(-20% ${100 - prog.v}% -20% -10%)` }); };
+    let finished = false;
+    const chase = () => gsap.to(prog, { v: target, duration: target === 100 ? 0.5 : 0.6, ease: "power2.out", overwrite: true, onUpdate: draw,
+      onComplete: () => { if (target === 100 && !finished) { finished = true; finish(); } } });
+    const step = (v) => { if (v > target) { target = v; chase(); } };
     chase();
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => step(55));
     const loaded = new Promise((r) => (document.readyState === "complete" ? r() : window.addEventListener("load", r, { once: true })));
     const capped = new Promise((r) => setTimeout(r, 3200));
-    Promise.race([loaded, capped]).then(() => {
-      target = 100;
-      gsap.to(prog, { v: 100, duration: 0.5, ease: "power2.inOut", overwrite: true, onUpdate: draw, onComplete: finish });
-    });
+    Promise.race([loaded, capped]).then(() => step(100));
     function finish() {
-      document.title = 'DBG finish';
-      const done = () => { document.title += ' done'; endLoader(); gsap.set([loader, name], { clearProps: "all" }); if (wm) gsap.set(wm, { opacity: 1 }); };
+      const done = () => { endLoader(); gsap.set([loader, name], { clearProps: "all" }); if (wm) gsap.set(wm, { opacity: 1 }); };
       const r = wm && wm.getBoundingClientRect();
       const inView = r && r.bottom > 0 && r.top < innerHeight;
       let flew = false;
@@ -320,9 +318,9 @@
             .to(n, { opacity: 0, duration: 0.25 }, 0)
             .add(Flip.fit(name, wm, { duration: 1.1, ease: "expo.inOut", scale: true }), 0.1)
             .to(loader, { backgroundColor: "rgba(244, 247, 252, 0)", duration: 0.8, ease: "power2.inOut" }, 0.35)
-            .add(() => { document.title += ' play'; tl.play(); }, 0.7);
-          flew = true; document.title += ' flew';
-        } catch (err) { document.title = "DBG " + err.message; gsap.set(wm, { opacity: 1 }); }
+            .add(() => tl.play(), 0.7);
+          flew = true;
+        } catch (err) { gsap.set(wm, { opacity: 1 }); }
       }
       if (!flew) {
         gsap.timeline({ onComplete: done })
@@ -335,7 +333,7 @@
     tl.play();
   }
   /* Safety net: if anything above stalls, show the page anyway */
-  setTimeout(() => { document.title += ' safety' + tl.progress().toFixed(2); if (!tl.isActive() && tl.progress() === 0) { endLoader(); if (wm) gsap.set(wm, { opacity: 1 }); tl.play(); } }, 6000);
+  setTimeout(() => { if (!tl.isActive() && tl.progress() === 0) { endLoader(); if (wm) gsap.set(wm, { opacity: 1 }); tl.play(); } }, 6000);
 
   /* Cursor: a dot that follows the mouse and grows over links */
   const cursor = document.querySelector(".cursor");
