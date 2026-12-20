@@ -524,3 +524,6 @@ html[lang="ar"] .footer-big { letter-spacing: 0; line-height: 1.2; }
 .orbit-word { perspective: 700px; font-weight: 600; font-size: clamp(3rem, 1.6rem + 6vw, 7.5rem); letter-spacing: -.06em; line-height: 1; color: var(--zap); }
 .orbit-word span { display: inline-block; transform-origin: 50% 60%; }
 .orbit-sub { color: rgba(255, 255, 255, .6); max-width: 30ch; }
+.wordmark { font-size: clamp(3.2rem, .8rem + 10.5vw, 11.5rem); letter-spacing: -.045em; line-height: .9; }
+.hero-inner > * { min-width: 0; }
+.pill[hidden] { display: none; }
