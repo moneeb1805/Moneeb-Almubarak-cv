@@ -1192,3 +1192,5 @@ html[lang="ar"] .hero h1 { font-family: "IBM Plex Sans Arabic", var(--font-sans)
   .site-header .nav-links, .site-header .btn-nav { display: none; }
   .site-header .nav-toggle { display: grid; }
 }
+/* Header bar: wide enough for every link, the language switch and the CV button */
+.site-header .nav { width: min(100% - 1.5rem, 1160px); gap: .75rem; }
