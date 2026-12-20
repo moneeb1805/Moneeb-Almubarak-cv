@@ -494,3 +494,9 @@ html[lang="ar"] .footer-big { letter-spacing: 0; line-height: 1.2; }
   html:not(.force-motion) *, html:not(.force-motion) *::before, html:not(.force-motion) *::after { animation: none !important; transition-duration: .01ms !important; }
   html:not(.force-motion) .marquee { overflow-x: auto; }
 }
+
+.brand { font-size: 1.35rem; font-weight: 600; letter-spacing: -.05em; }
+.wordmark { padding-bottom: .06em; }
+.hero-name { margin-top: .4rem; }
+.cp-name { font-size: 1.4rem; font-weight: 600; letter-spacing: -.05em; margin-bottom: 1rem; }
+.loader-name { font-size: clamp(3rem, 12vw, 7rem); font-weight: 600; letter-spacing: -.07em; animation: breathe 1.2s ease-in-out infinite alternate; }
