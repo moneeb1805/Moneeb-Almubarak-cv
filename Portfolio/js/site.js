@@ -195,20 +195,50 @@
   }));
 
   /* ---------- Flip cards ---------- */
-  const flipSrc = Array.from(document.querySelectorAll(".pcard-media img")).slice(0, 8).map((i) => i.getAttribute("src"));
-  let flipAt = 4;
-  const flip = (btn) => {
-    const img = btn.querySelector("img");
-    const next = flipSrc[flipAt++ % flipSrc.length];
-    if (!window.gsap || still) { img.src = next; return; }
-    if (btn.classList.contains("is-flipping")) return;
-    btn.classList.add("is-flipping");
-    gsap.to(btn, { rotationX: -90, duration: 0.38, ease: "power2.in", transformPerspective: 900, onComplete: () => {
-      img.src = next;
-      gsap.fromTo(btn, { rotationX: 90 }, { rotationX: 0, duration: 0.6, ease: "power3.out", transformPerspective: 900, onComplete: () => btn.classList.remove("is-flipping") });
-    } });
+  const FAV = (d) => `https://www.google.com/s2/favicons?domain=${d}&sz=128`;
+  const foldItems = [
+    { name: "Exemplar Center", logo: FAV("exemplarcenter.com"), bg: "#003e8f", fg: "#fff" },
+    { name: "Mustakbal Clean Tech", logo: FAV("mustakbalct.com"), bg: "#add0ff", fg: "#14243a" },
+    { name: "Full House", logo: FAV("fullhouse.sa"), bg: "#ffd482", fg: "#14243a" },
+    { name: "PARTiC", short: "P", bg: "#14243a", fg: "#fff" },
+    { name: "AI Support Assistant", short: "AI", bg: "#dbe9ff", fg: "#003e8f" },
+    { name: "Real-Time Messaging", short: "RT", bg: "#fff3dc", fg: "#8f5e01" },
+    { name: "XR Network Monitor", short: "XR", bg: "#1d5fb8", fg: "#fff" },
+    { name: "Solar Tracking System", short: "ST", bg: "#4f3b15", fg: "#ffd482" },
+  ];
+  const foldHTML = (it) => `<div class="fl-in" style="background:${it.bg};color:${it.fg}">${it.logo ? `<img src="${it.logo}" alt="" referrerpolicy="no-referrer" />` : `<span class="fl-short">${it.short}</span>`}<span class="fl-name">${it.name}</span></div>`;
+  const folds = Array.from(document.querySelectorAll(".fold")).map((el, i) => {
+    el.innerHTML = '<div class="fl-half fl-top"></div><div class="fl-half fl-bot"></div><div class="fl-flap fl-flap-top"></div><div class="fl-flap fl-flap-bot"></div>';
+    const parts = ["fl-top", "fl-bot", "fl-flap-top", "fl-flap-bot"].map((c) => el.querySelector(`.${c}`));
+    parts.forEach((p) => { p.innerHTML = foldHTML(foldItems[i]); });
+    parts[3].style.transform = "rotateX(90deg)";
+    return { el, parts, at: i, busy: false };
+  });
+  let foldNext = folds.length;
+  const fold = (f) => {
+    if (f.busy) return;
+    const cur = foldItems[f.at];
+    const nxt = foldItems[foldNext % foldItems.length];
+    f.at = foldNext % foldItems.length;
+    foldNext += 1;
+    const [top, bot, flapTop, flapBot] = f.parts;
+    if (!window.gsap || still) { f.parts.forEach((p) => { p.innerHTML = foldHTML(nxt); }); return; }
+    f.busy = true;
+    top.innerHTML = foldHTML(nxt);
+    flapTop.innerHTML = foldHTML(cur);
+    flapBot.innerHTML = foldHTML(nxt);
+    gsap.set(flapTop, { rotationX: 0 });
+    gsap.set(flapBot, { rotationX: 90 });
+    gsap.timeline({ onComplete: () => {
+      bot.innerHTML = foldHTML(nxt);
+      flapTop.innerHTML = foldHTML(nxt);
+      gsap.set(flapBot, { rotationX: 90 });
+      f.busy = false;
+    } })
+      .to(flapTop, { rotationX: -90, duration: 0.32, ease: "power2.in" })
+      .to(flapBot, { rotationX: 0, duration: 0.42, ease: "bounce.out" });
   };
-  document.querySelectorAll(".flip").forEach((b) => b.addEventListener("click", () => flip(b)));
+  folds.forEach((f) => f.el.addEventListener("click", () => fold(f)));
 
   /* ---------- Rolling stats ---------- */
   const stats = document.querySelectorAll("strong[data-count]");
@@ -379,9 +409,8 @@
   });
 
   /* Flip cards turn on their own every few seconds */
-  const flips = Array.from(document.querySelectorAll(".flip"));
   let fi = 0;
-  setInterval(() => { if (!document.hidden) flip(flips[fi++ % flips.length]); }, 2600);
+  if (folds.length) setInterval(() => { if (!document.hidden) fold(folds[fi++ % folds.length]); }, 2200);
 
   /* Footer heading rises */
   gsap.from(".footer-big", { y: 60, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: ".footer", start: "top 85%" } });
