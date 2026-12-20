@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" font-family="Helvetica Neue, Arial, sans-serif">
+  <rect width="800" height="500" rx="16" fill="#f4f1ea"/>
+  <!-- Logo board -->
+  <rect x="28" y="28" width="360" height="270" rx="12" fill="#2b1d0e"/>
+  <g transform="translate(150 105)">
+    <circle cx="58" cy="58" r="58" fill="none" stroke="#ffd482" stroke-width="5"/>
+    <path d="M58 16c-22 18-22 66 0 84M58 16c22 18 22 66 0 84" fill="none" stroke="#ffd482" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <text x="208" y="262" text-anchor="middle" fill="#fff" font-size="30" font-weight="700" letter-spacing="6">QAHWA LAB</text>
+  <!-- Palette -->
+  <g transform="translate(412 28)">
+    <rect width="360" height="126" rx="12" fill="#fff"/>
+    <rect x="18" y="18" width="70" height="70" rx="10" fill="#2b1d0e"/>
+    <rect x="102" y="18" width="70" height="70" rx="10" fill="#8f5e01"/>
+    <rect x="186" y="18" width="70" height="70" rx="10" fill="#ffd482"/>
+    <rect x="270" y="18" width="70" height="70" rx="10" fill="#f4f1ea" stroke="#ddd"/>
+    <g fill="#6b6b6b" font-size="12"><text x="18" y="110">#2B1D0E</text><text x="102" y="110">#8F5E01</text><text x="186" y="110">#FFD482</text><text x="270" y="110">#F4F1EA</text></g>
+  </g>
+  <!-- Type specimen -->
+  <g transform="translate(412 172)">
+    <rect width="360" height="126" rx="12" fill="#fff"/>
+    <text x="22" y="78" font-size="64" font-weight="700" fill="#2b1d0e">Aa</text>
+    <text x="130" y="52" font-size="16" font-weight="700" fill="#2b1d0e">Headline Bold</text>
+    <text x="130" y="76" font-size="14" fill="#6b6b6b">Body regular for menus,</text>
+    <text x="130" y="96" font-size="14" fill="#6b6b6b">labels and social posts</text>
+  </g>
+  <!-- Business card -->
+  <g transform="translate(28 318) rotate(-3)">
+    <rect width="250" height="150" rx="10" fill="#ffd482"/>
+    <circle cx="40" cy="40" r="18" fill="none" stroke="#2b1d0e" stroke-width="3"/>
+    <text x="22" y="112" font-size="16" font-weight="700" fill="#2b1d0e">QAHWA LAB</text>
+    <text x="22" y="132" font-size="12" fill="#4f3b15">Specialty coffee · Riyadh</text>
+  </g>
+  <!-- Cup -->
+  <g transform="translate(330 318)">
+    <path d="M10 10h110l-12 140H22z" fill="#fff" stroke="#2b1d0e" stroke-width="3"/>
+    <rect x="2" y="0" width="126" height="16" rx="4" fill="#2b1d0e"/>
+    <circle cx="65" cy="80" r="22" fill="none" stroke="#8f5e01" stroke-width="4"/>
+  </g>
+  <!-- Social post -->
+  <g transform="translate(500 318)">
+    <rect width="272" height="154" rx="12" fill="#2b1d0e"/>
+    <text x="22" y="56" font-size="24" font-weight="700" fill="#ffd482">New roast</text>
+    <text x="22" y="86" font-size="24" font-weight="700" fill="#fff">this Friday.</text>
+    <rect x="22" y="108" width="100" height="28" rx="14" fill="#ffd482"/>
+    <text x="72" y="127" text-anchor="middle" font-size="13" font-weight="700" fill="#2b1d0e">Order now</text>
+  </g>
+</svg>

@@ -94,6 +94,15 @@
     "Let's build": "خلنا نبني", "something": "شي", "together": "سوا", "Riyadh": "الرياض", "Saudi Arabia": "السعودية",
     "Classic version": "النسخة القديمة", "Contact me": "تواصل معي", "Moneeb Al Mubarak. All rights reserved.": "منيب المبارك. جميع الحقوق محفوظة.",
     "Moneeb": "منيب",
+    "Concept sample": "نموذج توضيحي",
+    "How long does a project take?": "كم ياخذ المشروع وقت؟",
+    "Speed is one of the reasons clients pick me. You get a clear timeline before we start, short stages so you see progress often, and quick replies the whole way.": "السرعة من أهم الأسباب اللي يختارني عشانها العملاء. تاخذ جدول زمني واضح قبل ما نبدأ، ومراحل قصيرة تشوف فيها التقدم أول بأول، وردود سريعة طول الطريق.",
+    "How much does it cost?": "كم التكلفة؟",
+    "It depends on what you need, and we agree on it together before any work starts. My prices are competitive, I compete on speed and quality, and what matters most is that you are happy with the result.": "على حسب احتياجك، ونتفق عليها مع بعض قبل ما يبدأ أي شغل. أسعاري منافسة، وأنافس بالسرعة والجودة، وأهم شي عندي إنك تكون راضي عن النتيجة.",
+    "Your name": "اسمك", "Service": "الخدمة", "Website": "موقع", "Branding": "هوية", "Not sure yet": "لسا ما حددت",
+    "Preferred day": "اليوم المناسب", "Preferred time": "الوقت المناسب", "Morning": "الصباح", "Afternoon": "الظهر", "Evening": "المساء",
+    "About your project (optional)": "عن مشروعك (اختياري)", "Send on WhatsApp": "أرسل على واتساب",
+    "Pick a time and I'll confirm it with you on WhatsApp.": "اختر الوقت اللي يناسبك، وأأكده معك على واتساب.",
     "I have also built LMS, SaaS, business and admin platforms for private clients. They stay confidential, and I can walk through them in an interview.": "بنيت كمان منصات تعلّم وSaaS وأنظمة أعمال ولوحات إدارة لعملاء خاصين. تفاصيلها سرية، وأقدر أشرحها في المقابلة."
   };
   const EN = {};
