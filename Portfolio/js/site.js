@@ -53,6 +53,31 @@
     });
   });
 
+  /* ---------- Booking form: opens WhatsApp with the details filled in ---------- */
+  const book = document.getElementById("book-form");
+  if (book) {
+    const day = book.elements.day;
+    const pad = (n) => String(n).padStart(2, "0");
+    const t = new Date();
+    day.min = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
+    book.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const f = book.elements;
+      const name = f.name.value.trim();
+      if (!name) { f.name.setAttribute("aria-invalid", "true"); f.name.focus(); return; }
+      f.name.removeAttribute("aria-invalid");
+      const opt = (sel) => sel.options[sel.selectedIndex].text.trim();
+      const ar = root.lang === "ar";
+      const when = [f.day.value, opt(f.time)].filter(Boolean).join(ar ? "، " : ", ");
+      const lines = ar
+        ? [`السلام عليكم منيب، معك ${name}.`, `أبغى أحجز مكالمة عن: ${opt(f.service)}.`, `الوقت المناسب لي: ${when}.`]
+        : [`Hi Moneeb, this is ${name}.`, `I'd like to book a call about: ${opt(f.service)}.`, `A good time for me: ${when}.`];
+      const note = f.note.value.trim();
+      if (note) lines.push(note);
+      window.open(`https://wa.me/966597669464?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
+    });
+  }
+
   document.querySelector(".lang")?.addEventListener("click", () => window.I18N?.set(root.lang === "ar" ? "en" : "ar"));
 
   /* ---------- Riyadh clock ---------- */
