@@ -567,3 +567,4 @@ body { background: var(--bg); }
 .fl-in img { width: 56px; height: 56px; padding: 10px; border-radius: 14px; background: #fff; object-fit: contain; }
 .fl-in .fl-short { font-family: "Syne", var(--sans); font-weight: 800; font-size: 2.2rem; letter-spacing: -.04em; }
 .fl-in .fl-name { font-weight: 500; font-size: .95rem; }
+.wordmark { padding-inline-start: .06em; }
