@@ -107,10 +107,9 @@
     show(0);
     const st = ScrollTrigger.create({
       trigger: ".pw-stage", start: "top top", end: () => `+=${innerHeight * 3}`, pin: true, scrub: 0.8, invalidateOnRefresh: true,
-      animation: gsap.fromTo(ring, { rotation: 0 }, { rotation: -360 * (n - 1) / n, ease: "none" }),
+      animation: gsap.fromTo(ring, { rotation: 0 }, { rotation: -360 * (n - 1) / n, ease: "none", onUpdate: () => gsap.set(discs, { rotation: -gsap.getProperty(ring, "rotation") }) }),
       onUpdate: (self) => show(Math.round(self.progress * (n - 1))),
     });
-    discs.forEach((d) => gsap.to(d, { rotation: 360 * (n - 1) / n, ease: "none", scrollTrigger: { trigger: ".pw-stage", start: "top top", end: () => `+=${innerHeight * 3}`, scrub: 0.8, invalidateOnRefresh: true } }));
     const step = (dir) => {
       const i = Math.max(0, Math.min(n - 1, cur + dir));
       goTo(st.start + (st.end - st.start) * (i / (n - 1)) + 2);
