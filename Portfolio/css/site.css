@@ -785,3 +785,8 @@ html[data-motion="reduced"] .scroll-progress { display: none; }
 .rib-halo { fill: none; stroke: #ffd482; stroke-width: 80; stroke-linecap: round; opacity: .55; }
 .rib-core { fill: none; stroke: url(#rib-g); stroke-width: 24; stroke-linecap: round; opacity: .42; }
 @media (max-width: 860px) { .footer-ribbon { height: 62%; } .rib-core { stroke-width: 30; } }
+
+/* Availability: plain words that lead to booking, with a small vermilion mark (the 10% means "act here") */
+.avail { display: inline-flex; align-items: center; gap: .5rem; align-self: start; justify-self: start; margin-top: .2rem; font-family: var(--mono); font-size: .8rem; color: var(--ink); padding: .3rem 0; border-bottom: 1px solid rgba(20, 36, 58, .25); transition: border-color .25s, color .25s; }
+.avail:hover { color: var(--vermilion-2); border-color: var(--vermilion); }
+.avail-dot { width: .5rem; height: .5rem; background: var(--vermilion); border-radius: 1px; }
