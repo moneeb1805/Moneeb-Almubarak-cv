@@ -6,7 +6,7 @@
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches && !forceMotion;
   const hasGsap = !!window.gsap && typeof window.ScrollTrigger === "function";
   const desktop = window.matchMedia("(min-width: 861px)");
-  if (hasGsap) gsap.registerPlugin(...[window.ScrollTrigger, window.SplitText, window.Flip].filter(Boolean));
+  if (hasGsap) gsap.registerPlugin(...[window.ScrollTrigger, window.SplitText, window.Flip, window.MorphSVGPlugin].filter(Boolean));
 
   /* ---------- Smooth scroll ---------- */
   let lenis = null;
@@ -64,12 +64,18 @@
     const cal = book.dataset.calendar;
     const calLink = book.querySelector("[data-cal-link]");
     if (cal && calLink) { calLink.href = cal; calLink.hidden = false; }
+    try { const saved = JSON.parse(sessionStorage.getItem("mm-book") || "{}"); Object.keys(saved).forEach((k) => { if (f[k] && saved[k]) f[k].value = saved[k]; }); } catch (e) {}
+    book.addEventListener("input", () => { try { sessionStorage.setItem("mm-book", JSON.stringify({ name: f.name.value, contact: f.contact.value, note: f.note.value })); } catch (e) {} });
     const opt = (sel) => sel.options[sel.selectedIndex].text.trim();
     const check = () => {
       let ok = true;
       [f.name, f.contact].forEach((el) => {
-        const bad = !el.value.trim();
+        const v = el.value.trim();
+        const bad = !v || (el === f.contact && !/@|\d{7,}/.test(v.replace(/[\s()+-]/g, "")));
         el.toggleAttribute("aria-invalid", bad);
+        let err = el.parentElement.querySelector(".field-err");
+        if (bad && !err) { err = document.createElement("span"); err.className = "field-err"; err.id = `${el.name}-err`; el.parentElement.append(err); el.setAttribute("aria-describedby", err.id); }
+        if (err) err.textContent = bad ? (el === f.name ? "Add your name so I know who to reply to." : "Add an email or a phone number I can reply to.") : "";
         if (bad && ok) { el.focus(); ok = false; }
       });
       return ok;
@@ -94,6 +100,7 @@
         });
         if (!r.ok) throw new Error(String(r.status));
         book.reset();
+        try { sessionStorage.removeItem("mm-book"); } catch (e) {}
         say("Thanks, your request is sent. I'll reply soon to confirm the time.", "is-ok");
       } catch (err) {
         say("It didn't send. You can use WhatsApp instead.", "is-err");
@@ -208,17 +215,35 @@
   };
 
   /* ---------- Footer wave word ---------- */
-  const wave = document.querySelector("[data-wave]");
+  const wave = document.querySelector("[data-wave]:not([data-words])");
   if (wave && window.SplitText) {
     wave.setAttribute("aria-label", wave.textContent.trim());
     SplitText.create(wave, { type: "chars", charsClass: "ch", aria: "none" });
   }
 
+  /* ---------- Back to top ---------- */
+  document.querySelectorAll("[data-top]").forEach((b) => b.addEventListener("click", () => (lenis ? lenis.scrollTo(0) : window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }))));
+
+  /* ---------- Questions: one answer open at a time, opening is animated ---------- */
+  const faqs = Array.from(document.querySelectorAll(".faq details"));
+  faqs.forEach((d) => {
+    const sum = d.querySelector("summary");
+    const body = d.querySelector("p");
+    sum.addEventListener("click", (e) => {
+      if (still || !hasGsap) { if (!d.open) faqs.forEach((o) => { if (o !== d) o.open = false; }); return; }
+      e.preventDefault();
+      if (d.open) { gsap.to(body, { height: 0, opacity: 0, duration: 0.35, ease: "power2.inOut", onComplete: () => { d.open = false; gsap.set(body, { clearProps: "all" }); } }); return; }
+      faqs.forEach((o) => { if (o !== d && o.open) { const p = o.querySelector("p"); gsap.to(p, { height: 0, opacity: 0, duration: 0.35, ease: "power2.inOut", onComplete: () => { o.open = false; gsap.set(p, { clearProps: "all" }); } }); } });
+      d.open = true;
+      gsap.from(body, { height: 0, opacity: 0, duration: 0.5, ease: "expo.out", clearProps: "all" });
+    });
+  });
+
   /* ---------- Copy phone ---------- */
   const toast = document.querySelector(".toast");
   document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(b.dataset.copy); } catch (e) { return; }
-    toast.textContent = "Number copied";
+    toast.textContent = b.dataset.copy.includes("@") ? "Email copied" : "Number copied";
     toast.classList.add("is-on");
     setTimeout(() => toast.classList.remove("is-on"), 1800);
   }));
@@ -457,6 +482,47 @@
     gsap.to(b, { xPercent: "random(-30, 30)", yPercent: "random(-20, 20)", scale: "random(0.8, 1.3)", duration: "random(5, 8)", ease: "sine.inOut", repeat: -1, yoyo: true, repeatRefresh: true, delay: i * 0.6 });
   });
 
+  /* Footer background: the mirrored ribbons change shape slowly while the footer is on screen (GSAP MorphSVG) */
+  const ribs = document.querySelectorAll(".rib-l");
+  if (ribs.length && window.MorphSVGPlugin) {
+    const shapes = [
+      "M190 440C150 300 160 170 260 130C360 90 430 200 380 270C340 330 270 300 290 240",
+      "M60 400C140 330 180 210 300 190C400 175 430 280 370 320C320 352 260 320 285 265",
+      "M150 450C200 330 250 260 330 250C400 245 410 330 360 350C320 366 290 330 310 300",
+      "M120 430C110 250 210 120 320 140C410 156 420 290 340 300C280 308 270 230 320 215",
+    ];
+    const ribTl = gsap.timeline({ repeat: -1, paused: true, defaults: { duration: 3.4, ease: "sine.inOut" } });
+    shapes.forEach((d) => ribTl.to(ribs, { morphSVG: d }));
+    const ribSvg = document.querySelector(".footer-ribbon svg");
+    const breathe = gsap.to(ribSvg, { scaleX: 1.08, y: -18, transformOrigin: "50% 100%", duration: 4.2, ease: "sine.inOut", repeat: -1, yoyo: true, paused: true });
+    ScrollTrigger.create({ trigger: ".footer", start: "top bottom", end: "bottom top", onToggle: (self) => { self.isActive ? (ribTl.play(), breathe.play()) : (ribTl.pause(), breathe.pause()); } });
+    gsap.from(ribSvg, { yPercent: 35, opacity: 0, ease: "none", scrollTrigger: { trigger: ".footer", start: "top bottom", end: "top 30%", scrub: true } });
+  }
+  /* Footer middle word changes every few seconds (SplitText) */
+  const cyc = document.querySelector("[data-words]");
+  if (cyc && window.SplitText) {
+    const words = cyc.dataset.words.split("|");
+    let wi = 0;
+    let sp = SplitText.create(cyc, { type: "chars", charsClass: "ch", aria: "none" });
+    setInterval(() => {
+      if (document.hidden || !ScrollTrigger.isInViewport(cyc)) return;
+      wi = (wi + 1) % words.length;
+      gsap.to(sp.chars, { yPercent: -110, opacity: 0, stagger: 0.025, duration: 0.35, ease: "power2.in", onComplete: () => {
+        sp.revert();
+        cyc.textContent = words[wi];
+        sp = SplitText.create(cyc, { type: "chars", charsClass: "ch", aria: "none" });
+        gsap.from(sp.chars, { yPercent: 110, opacity: 0, stagger: 0.03, duration: 0.55, ease: "expo.out" });
+      } });
+    }, 2800);
+  }
+  /* Thin progress line under the header */
+  const prog = document.querySelector(".scroll-progress");
+  if (prog) gsap.fromTo(prog, { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
+  /* The nav marks the section you are in */
+  [["#about", ".topnav > a[href='#about']"], ["#work", ".topnav > a[href='#work']"], ["#services", ".topnav .topnav-btn"]].forEach(([sec, link]) => {
+    const l = document.querySelector(link);
+    if (l && document.querySelector(sec)) ScrollTrigger.create({ trigger: sec, start: "top 50%", end: "bottom 50%", onToggle: (self) => l.classList.toggle("is-here", self.isActive) });
+  });
   /* Header: compacts after the hero, and its glow shifts colour with how far down the page you are */
   const glow = document.querySelector(".topbar-glow");
   if (glow) gsap.fromTo(glow, { backgroundPosition: "0% 50%" }, { backgroundPosition: "100% 50%", ease: "none", scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 0.6 } });
