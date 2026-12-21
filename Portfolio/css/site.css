@@ -680,14 +680,15 @@ html[data-motion="reduced"] .scroll-progress { display: none; }
 .sp-all { grid-column: 1 / -1; text-align: center; font-weight: 500; }
 .topnav .svc-pop a.sp-all { background: rgba(0, 62, 143, .08); color: var(--blue); }
 /* Hero: social links box and a scroll cue */
-.hero-social { position: absolute; right: var(--pad); bottom: clamp(1.2rem, 3vw, 2rem); z-index: 2; display: grid; grid-template-columns: repeat(2, 34px); gap: .35rem; padding: .4rem; border-radius: 10px; background: rgba(255, 255, 255, .6); border: 1px solid rgba(20, 36, 58, .1); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.hero-social { position: absolute; right: var(--pad); top: clamp(5.5rem, 8vw, 6.5rem); z-index: 2; display: grid; grid-template-columns: repeat(2, 34px); gap: .35rem; padding: .4rem; border-radius: 10px; background: rgba(255, 255, 255, .6); border: 1px solid rgba(20, 36, 58, .1); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .hero-social a { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 7px; color: var(--ink); transition: background .2s, color .2s; }
 .hero-social a:hover { background: var(--blue); color: #fff; }
 .hero-social svg { width: 17px; height: 17px; }
 .hero-cue { position: absolute; left: 50%; bottom: .6rem; transform: translateX(-50%); z-index: 2; font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: rgba(20, 36, 58, .55); }
 .hero-cue::after { content: ""; display: block; width: 1px; height: 18px; margin: .3rem auto 0; background: currentColor; transform-origin: top; animation: cue 1.8s var(--ease) infinite; }
 @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
-@media (max-width: 860px) { .hero-social { display: none; } .hero-cue { display: none; } }
+.hero-cue { display: none; }
+@media (max-width: 860px) { .hero-social { display: none; } }
 /* Work: link to the full list */
 .work-more { display: flex; justify-content: center; margin-top: 1.6rem; }
 /* Footer extras */
@@ -782,5 +783,5 @@ html[data-motion="reduced"] .scroll-progress { display: none; }
 .footer-ribbon { position: absolute; left: 0; right: 0; bottom: 0; height: min(80%, 620px); z-index: -1; pointer-events: none; }
 .footer-ribbon svg { width: 100%; height: 100%; overflow: visible; }
 .rib-halo { fill: none; stroke: #ffd482; stroke-width: 80; stroke-linecap: round; opacity: .55; }
-.rib-core { fill: none; stroke: url(#rib-g); stroke-width: 24; stroke-linecap: round; opacity: .5; }
+.rib-core { fill: none; stroke: url(#rib-g); stroke-width: 24; stroke-linecap: round; opacity: .42; }
 @media (max-width: 860px) { .footer-ribbon { height: 62%; } .rib-core { stroke-width: 30; } }
