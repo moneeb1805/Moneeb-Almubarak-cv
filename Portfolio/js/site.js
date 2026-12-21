@@ -1,4 +1,4 @@
-/* Portfolio v2 motion and interactions. Libraries: GSAP + ScrollTrigger (gsap.com), Lenis (darkroom.engineering). */
+/* Portfolio motion and interactions. Libraries: GSAP with ScrollTrigger, SplitText and Flip (gsap.com), Lenis (darkroom.engineering). */
 (() => {
   const root = document.documentElement;
   const forceMotion = /[?&]motion=1/.test(location.search);
@@ -6,7 +6,7 @@
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches && !forceMotion;
   const hasGsap = !!window.gsap && typeof window.ScrollTrigger === "function";
   const desktop = window.matchMedia("(min-width: 861px)");
-  if (hasGsap) gsap.registerPlugin(ScrollTrigger);
+  if (hasGsap) gsap.registerPlugin(...[window.ScrollTrigger, window.SplitText, window.Flip].filter(Boolean));
 
   /* ---------- Smooth scroll ---------- */
   let lenis = null;
@@ -108,14 +108,13 @@
     });
   }
 
-  document.querySelector(".lang")?.addEventListener("click", () => window.I18N?.set(root.lang === "ar" ? "en" : "ar"));
-
   /* ---------- Riyadh clock ---------- */
   const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", hour12: false });
-  const fmtLocal = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
   const tick = () => {
     document.querySelectorAll("[data-clock]").forEach((t) => { t.textContent = fmt.format(new Date()); });
-    document.querySelectorAll("[data-clock-local]").forEach((t) => { t.textContent = fmtLocal.format(new Date()); });
+    document.querySelectorAll("[data-clock-tz]").forEach((t) => {
+      t.textContent = new Intl.DateTimeFormat("en-GB", { timeZone: t.dataset.clockTz, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+    });
   };
   tick();
   setInterval(tick, 15000);
@@ -123,11 +122,16 @@
 
   /* ---------- Services accordion ---------- */
   const svcs = Array.from(document.querySelectorAll(".svc"));
-  const openSvc = (el) => svcs.forEach((s) => {
-    const on = s === el;
-    s.classList.toggle("is-open", on);
-    s.querySelector(".svc-tab").setAttribute("aria-expanded", String(on));
-  });
+  let playAi = null;
+  const openSvc = (el) => {
+    const was = el.classList.contains("is-open");
+    svcs.forEach((s) => {
+      const on = s === el;
+      s.classList.toggle("is-open", on);
+      s.querySelector(".svc-tab").setAttribute("aria-expanded", String(on));
+    });
+    if (!was && playAi && el.querySelector("[data-ai-type]")) playAi();
+  };
   svcs.forEach((s) => {
     const tab = s.querySelector(".svc-tab");
     tab.addEventListener("click", () => openSvc(s));
@@ -162,29 +166,18 @@
 
   /* ---------- SEO card: the example AI answer writes itself in, word by word, each time it shows ---------- */
   const aiText = document.querySelector("[data-ai-type]");
-  if (aiText && window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const wrapWords = (node) => {
-      Array.from(node.childNodes).forEach((n) => {
-        if (n.nodeType === 3) {
-          const frag = document.createDocumentFragment();
-          n.textContent.split(/(\s+)/).forEach((w) => {
-            if (!w) return;
-            if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
-            const sp = document.createElement("span"); sp.className = "ai-w"; sp.textContent = w; frag.appendChild(sp);
-          });
-          n.replaceWith(frag);
-        } else if (n.nodeType === 1) wrapWords(n);
-      });
-    };
-    wrapWords(aiText);
-    const words = aiText.querySelectorAll(".ai-w");
+  if (aiText && window.gsap && window.SplitText && !still) {
+    const words = SplitText.create(aiText, { type: "words" }).words;
     const srcs = document.querySelectorAll(".ai-src li");
     const play = () => {
       gsap.timeline()
         .fromTo(words, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.045, ease: "power2.out" })
         .fromTo(srcs, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.08 }, "-=0.2");
     };
-    new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting && en.intersectionRatio > 0.4) play(); }), { threshold: [0, 0.4] }).observe(document.querySelector(".ai-demo"));
+    playAi = play;
+    const seoCard = aiText.closest(".svc");
+    if (window.ScrollTrigger) ScrollTrigger.create({ trigger: ".ai-demo", start: "top 75%", end: "bottom 25%",
+      onEnter: () => (seoCard.classList.contains("is-open") || !desktop.matches) && play(), onEnterBack: () => (seoCard.classList.contains("is-open") || !desktop.matches) && play() });
   }
 
   /* ---------- Floating call button: after the hero, hidden at the booking form ---------- */
@@ -196,9 +189,9 @@
     const seen = new Map();
     const io = new IntersectionObserver((es) => {
       es.forEach((e) => seen.set(e.target, e.isIntersecting));
-      floatCta.classList.toggle("is-on", !seen.get(heroEl) && !seen.get(bookEl));
+      floatCta.classList.toggle("is-on", !seen.get(heroEl) && !seen.get(bookEl) && !seen.get(footEl));
     }, { threshold: 0.05 });
-    [heroEl, bookEl].forEach((el) => el && io.observe(el));
+    [heroEl, bookEl, footEl].forEach((el) => el && io.observe(el));
   }
 
   /* ---------- Process steps ---------- */
@@ -216,22 +209,16 @@
 
   /* ---------- Footer wave word ---------- */
   const wave = document.querySelector("[data-wave]");
-  const splitWave = () => {
-    if (!wave) return;
-    const word = wave.textContent.trim();
-    if (root.lang === "ar") { wave.textContent = word; return; }
-    wave.setAttribute("aria-label", word);
-    wave.innerHTML = word.split("").map((c) => `<span class="ch" aria-hidden="true">${c}</span>`).join("");
-  };
-  splitWave();
-  document.addEventListener("beforelangchange", () => { if (wave) wave.textContent = wave.getAttribute("aria-label") || wave.textContent; });
-  document.addEventListener("langchange", splitWave);
+  if (wave && window.SplitText) {
+    wave.setAttribute("aria-label", wave.textContent.trim());
+    SplitText.create(wave, { type: "chars", charsClass: "ch", aria: "none" });
+  }
 
   /* ---------- Copy phone ---------- */
   const toast = document.querySelector(".toast");
   document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(b.dataset.copy); } catch (e) { return; }
-    toast.textContent = root.lang === "ar" ? "نسخت الرقم" : "Number copied";
+    toast.textContent = "Number copied";
     toast.classList.add("is-on");
     setTimeout(() => toast.classList.remove("is-on"), 1800);
   }));
@@ -294,23 +281,60 @@
   }
   root.dataset.motion = "on";
 
-  /* Hero entrance: lines rise, rule draws, photo settles */
+  /* Hero entrance: the headline lines rise, then the buttons and tiles */
   const tl = gsap.timeline({ defaults: { ease: "expo.out" }, paused: true });
-  tl.from(".wordmark", { yPercent: 40, opacity: 0, filter: "blur(18px)", duration: 1.5, clearProps: "filter" }, 0)
-    .from(".hero-title .ln > *", { yPercent: 110, filter: "blur(14px)", duration: 1.4, stagger: 0.1, clearProps: "filter" }, 0.2)
-    .from(".hero-name, .hero-actions", { y: 18, opacity: 0, duration: 1, stagger: 0.06 }, 0.4)
-    .from(".tile", { y: 90, opacity: 0, duration: 1.3, stagger: 0.08 }, 0.45);
+  tl.from(".hero-title .ln > *", { yPercent: 110, filter: "blur(14px)", duration: 1.4, stagger: 0.1, clearProps: "filter" }, 0)
+    .from(".hero-name, .hero-actions", { y: 18, opacity: 0, duration: 1, stagger: 0.06 }, 0.2)
+    .from(".tile", { y: 90, opacity: 0, duration: 1.3, stagger: 0.08 }, 0.25);
 
-  /* Loader: count to 100, lift away, then play the hero */
+  /* Loader: the name is brushed in as the page really loads (fonts, then everything else),
+     then it flies into its place in the hero with GSAP Flip */
   const loader = document.querySelector(".loader");
+  const wm = document.querySelector(".wordmark .wm-text");
   if (loader && root.classList.contains("is-loading")) {
     const n = loader.querySelector(".loader-n");
-    const c = { v: 0 };
-    gsap.timeline()
-      .to(c, { v: 100, duration: 0.9, ease: "power2.inOut", onUpdate: () => { n.textContent = Math.round(c.v); } })
-      .to(loader, { yPercent: -100, duration: 0.8, ease: "expo.inOut" })
-      .add(() => { endLoader(); gsap.set(loader, { clearProps: "all" }); tl.play(); }, "-=0.35");
-  } else tl.play();
+    const name = loader.querySelector(".loader-name");
+    const prog = { v: 0 };
+    let target = 8;
+    gsap.set(name, { animation: "none", clipPath: "inset(-20% 100% -20% -10%)" });
+    const draw = () => { n.textContent = Math.round(prog.v); gsap.set(name, { clipPath: `inset(-20% ${100 - prog.v}% -20% -10%)` }); };
+    let finished = false;
+    const chase = () => gsap.to(prog, { v: target, duration: target === 100 ? 0.5 : 0.6, ease: "power2.out", overwrite: true, onUpdate: draw,
+      onComplete: () => { if (target === 100 && !finished) { finished = true; finish(); } } });
+    const step = (v) => { if (v > target) { target = v; chase(); } };
+    chase();
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => step(55));
+    const loaded = new Promise((r) => (document.readyState === "complete" ? r() : window.addEventListener("load", r, { once: true })));
+    const capped = new Promise((r) => setTimeout(r, 3200));
+    Promise.race([loaded, capped]).then(() => step(100));
+    function finish() {
+      const done = () => { endLoader(); gsap.set([loader, name], { clearProps: "all" }); if (wm) gsap.set(wm, { opacity: 1 }); };
+      const r = wm && wm.getBoundingClientRect();
+      const inView = r && r.bottom > 0 && r.top < innerHeight;
+      let flew = false;
+      if (window.Flip && inView) {
+        try {
+          gsap.set(wm, { opacity: 0 });
+          gsap.timeline({ onComplete: done })
+            .to(n, { opacity: 0, duration: 0.25 }, 0)
+            .add(Flip.fit(name, wm, { duration: 1.1, ease: "expo.inOut", scale: true }), 0.1)
+            .to(loader, { backgroundColor: "rgba(244, 247, 252, 0)", duration: 0.8, ease: "power2.inOut" }, 0.35)
+            .add(() => tl.play(), 0.7);
+          flew = true;
+        } catch (err) { gsap.set(wm, { opacity: 1 }); }
+      }
+      if (!flew) {
+        gsap.timeline({ onComplete: done })
+          .to(loader, { yPercent: -100, duration: 0.8, ease: "expo.inOut" })
+          .add(() => tl.play(), "-=0.35");
+      }
+    }
+  } else {
+    gsap.from(".wordmark", { yPercent: 30, opacity: 0, duration: 1.3, ease: "expo.out" });
+    tl.play();
+  }
+  /* Safety net: if anything above stalls, show the page anyway */
+  setTimeout(() => { if (!tl.isActive() && tl.progress() === 0) { endLoader(); if (wm) gsap.set(wm, { opacity: 1 }); tl.play(); } }, 6000);
 
   /* Cursor: a dot that follows the mouse and grows over links */
   const cursor = document.querySelector(".cursor");
@@ -320,19 +344,6 @@
     window.addEventListener("mousemove", (e) => { root.classList.add("has-cursor"); qx(e.clientX); qy(e.clientY); }, { passive: true });
     document.addEventListener("mouseleave", () => root.classList.remove("has-cursor"));
     document.addEventListener("mouseover", (e) => cursor.classList.toggle("is-big", !!e.target.closest("a, button, summary, select, input, textarea")));
-  }
-
-  /* Scramble the role line once */
-  const scr = document.querySelector("[data-scramble]");
-  if (scr && root.lang !== "ar") {
-    const final = scr.textContent;
-    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-    let f = 0;
-    const id = setInterval(() => {
-      f += 1;
-      scr.textContent = final.split("").map((c, i) => (i < f || c === " " ? c : chars[(i * 7 + f) % chars.length])).join("");
-      if (f >= final.length) { clearInterval(id); scr.textContent = final; }
-    }, 28);
   }
 
   /* Photo drifts slower than the page */
@@ -386,33 +397,10 @@
   }
 
   /* Headings: words rise in as they enter */
-  const splitWords = (el) => {
-    el.querySelectorAll(".w").forEach((w) => w.replaceWith(document.createTextNode(w.textContent)));
-    el.normalize();
-    const walk = (node) => {
-      Array.from(node.childNodes).forEach((n) => {
-        if (n.nodeType === 3 && n.nodeValue.trim()) {
-          const frag = document.createDocumentFragment();
-          n.nodeValue.split(/(\s+)/).forEach((part) => {
-            if (!part) return;
-            if (/^\s+$/.test(part)) frag.appendChild(document.createTextNode(part));
-            else { const s = document.createElement("span"); s.className = "w"; s.textContent = part; frag.appendChild(s); }
-          });
-          n.replaceWith(frag);
-        } else if (n.nodeType === 1) walk(n);
-      });
-    };
-    walk(el);
-  };
-  const heads = document.querySelectorAll(".reveal-words");
-  heads.forEach((h) => {
-    splitWords(h);
-    gsap.from(h.querySelectorAll(".w"), { yPercent: 60, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.05, scrollTrigger: { trigger: h, start: "top 85%" } });
+  if (window.SplitText) document.querySelectorAll(".reveal-words").forEach((h) => {
+    SplitText.create(h, { type: "words", wordsClass: "w", autoSplit: true, onSplit: (self) =>
+      gsap.from(self.words, { yPercent: 60, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.05, scrollTrigger: { trigger: h, start: "top 85%" } }) });
   });
-  document.addEventListener("beforelangchange", () => heads.forEach((h) => {
-    h.querySelectorAll(".w").forEach((w) => w.replaceWith(document.createTextNode(w.textContent)));
-    h.normalize();
-  }));
 
   /* Marquee speeds up with scroll velocity */
   const tracks = Array.from(document.querySelectorAll(".work .marquee-track"));
@@ -459,11 +447,18 @@
   let fi = 0;
   if (folds.length) setInterval(() => { if (!document.hidden) fold(folds[fi++ % folds.length]); }, 2200);
 
-  /* Footer heading rises */
-  gsap.from(".footer-big", { y: 60, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: ".footer", start: "top 85%" } });
-
-  document.addEventListener("langchange", () => {
-    heads.forEach((h) => { splitWords(h); gsap.set(h.querySelectorAll(".w"), { yPercent: 0, opacity: 1 }); });
-    ScrollTrigger.refresh();
+  /* Footer: the three lines rise out of their masks, then "together" drifts down as you keep scrolling */
+  gsap.from(".fb-line > *", { yPercent: 110, duration: 1.2, ease: "expo.out", stagger: 0.12, scrollTrigger: { trigger: ".footer", start: "top 80%" } });
+  gsap.fromTo(".fb-line--end", { y: 0 }, { y: () => Math.min(innerHeight * 0.14, 120), ease: "none", scrollTrigger: { trigger: ".footer", start: "top 70%", end: "bottom bottom", scrub: true, invalidateOnRefresh: true } });
+  gsap.from(".city", { y: 40, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.12, scrollTrigger: { trigger: ".cities", start: "top 90%" } });
+  ScrollTrigger.batch(".footer-nav a", { start: "top 95%", onEnter: (els) => gsap.from(els, { opacity: 0, y: 14, stagger: 0.05, duration: 0.7, ease: "power3.out" }) });
+  /* Soft colour blobs drift and breathe behind the footer */
+  gsap.utils.toArray(".fb-blob").forEach((b, i) => {
+    gsap.to(b, { xPercent: "random(-30, 30)", yPercent: "random(-20, 20)", scale: "random(0.8, 1.3)", duration: "random(5, 8)", ease: "sine.inOut", repeat: -1, yoyo: true, repeatRefresh: true, delay: i * 0.6 });
   });
+
+  /* Header: compacts after the hero, and its glow shifts colour with how far down the page you are */
+  const glow = document.querySelector(".topbar-glow");
+  if (glow) gsap.fromTo(glow, { backgroundPosition: "0% 50%" }, { backgroundPosition: "100% 50%", ease: "none", scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 0.6 } });
+
 })();

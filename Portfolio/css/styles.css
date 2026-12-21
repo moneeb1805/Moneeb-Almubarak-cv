@@ -1227,3 +1227,12 @@ html[dir="rtl"] .pwheel-nav button { transform: scaleX(-1); }
   .pwheel-stage { padding-top: 1.6rem; }
 }
 .pwheel-nav .pwheel-count { direction: ltr; unicode-bidi: isolate; }
+
+/* Page to page: the browser's View Transitions API. The new page wipes up over the old one,
+   and the name in the top bar stays in place between pages. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: vt-out .55s cubic-bezier(.7, 0, .3, 1) both; }
+::view-transition-new(root) { animation: vt-in .75s cubic-bezier(.7, 0, .3, 1) both; }
+@keyframes vt-out { to { opacity: .4; transform: translateY(-6vh) scale(.97); } }
+@keyframes vt-in { from { clip-path: inset(100% 0 0 0 round 24px); } to { clip-path: inset(0 0 0 0 round 0); } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
