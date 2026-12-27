@@ -1,6 +1,6 @@
 /* Inner pages (all projects, services, each project). Libraries: GSAP with ScrollTrigger and SplitText (gsap.com), Lenis (darkroom.engineering). */
 (() => {
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches && !/[?&]motion=1/.test(location.search);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hasGsap = !!window.gsap && typeof window.ScrollTrigger === "function";
   if (hasGsap) gsap.registerPlugin(...[window.ScrollTrigger, window.SplitText, window.MorphSVGPlugin].filter(Boolean));
 
@@ -9,6 +9,7 @@
   if (!still && typeof window.Lenis === "function") {
     lenis = new Lenis({ lerp: 0.09, autoRaf: !hasGsap });
     if (hasGsap) { lenis.on("scroll", ScrollTrigger.update); gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
+    window.lenis = lenis;
   }
   const goTo = (y) => (lenis ? lenis.scrollTo(y) : window.scrollTo({ top: typeof y === "number" ? y : 0, behavior: still ? "auto" : "smooth" }));
 
@@ -44,7 +45,7 @@
   const prev = document.querySelector("[data-prev]");
   const next = document.querySelector("[data-next]");
   addEventListener("keydown", (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || /input|textarea|select/i.test(document.activeElement.tagName)) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented || document.activeElement?.closest("a,button,input,textarea,select,[contenteditable],dialog") || document.querySelector("dialog[open]")) return;
     if (e.key === "ArrowRight" && next) location.href = next.href;
     if (e.key === "ArrowLeft" && prev) location.href = prev.href;
   });
@@ -55,9 +56,10 @@
 
   /* Footer wave word */
   const wave = document.querySelector("[data-wave]:not([data-words])");
-  if (wave && window.SplitText) { wave.setAttribute("aria-label", wave.textContent.trim()); SplitText.create(wave, { type: "chars", charsClass: "ch", aria: "none" }); }
+  if (wave && window.SplitText && !still) { wave.setAttribute("aria-label", wave.textContent.trim()); SplitText.create(wave, { type: "chars", charsClass: "ch", aria: "none" }); }
 
   if (!hasGsap || still) { document.documentElement.dataset.motion = "reduced"; return; }
+  document.documentElement.dataset.motion = "on";
 
   /* Reading progress under the header */
   const prog = document.querySelector(".scroll-progress");
@@ -71,15 +73,18 @@
     SplitText.create(title, { type: "lines,words", mask: "lines", autoSplit: true, onSplit: (self) => gsap.from(self.words, { yPercent: 110, duration: 1.1, ease: "expo.out", stagger: 0.04 }) });
   }
   gsap.utils.toArray("[data-reveal]").forEach((el) => {
-    gsap.from(el, { y: 40, opacity: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 90%" } });
+    gsap.from(el, { y: 24, opacity: 0, duration: 0.65, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 94%", once: true } });
   });
   if (document.querySelector(".pj-did")) gsap.from(".pj-did li", { x: -20, opacity: 0, stagger: 0.08, duration: 0.8, ease: "power3.out", scrollTrigger: { trigger: ".pj-did", start: "top 85%" } });
 
   /* All projects: the ring of project discs turns as you scroll, the one at the top is named in the middle */
   const ring = document.querySelector(".pw-ring");
-  if (ring) {
+  if (ring) gsap.matchMedia().add("(min-width: 768px) and (hover: hover) and (pointer: fine)", () => {
+    document.documentElement.classList.add("ring-active");
     const discs = gsap.utils.toArray(".pw-disc");
     const n = discs.length;
+    const prevBtn = document.querySelector("[data-pw-prev]");
+    const nextBtn = document.querySelector("[data-pw-next]");
     const nameEl = document.querySelector(".pw-name");
     const catEl = document.querySelector(".pw-cat");
     const linkEl = document.querySelector(".pw-open");
@@ -96,8 +101,10 @@
     const show = (i) => {
       if (i === cur) return;
       cur = i;
+      prevBtn.disabled = i === 0;
+      nextBtn.disabled = i === n - 1;
       const d = discs[i];
-      discs.forEach((o, k) => o.classList.toggle("is-on", k === i));
+      discs.forEach((o, k) => { o.classList.toggle("is-on", k === i); if (k === i) o.setAttribute("aria-current", "true"); else o.removeAttribute("aria-current"); });
       gsap.fromTo([nameEl, catEl], { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: "expo.out", stagger: 0.05, overwrite: true });
       nameEl.textContent = d.dataset.name;
       catEl.textContent = d.dataset.cat;
@@ -106,21 +113,31 @@
     };
     show(0);
     const st = ScrollTrigger.create({
-      trigger: ".pw-stage", start: "top top", end: () => `+=${innerHeight * 3}`, pin: true, scrub: 0.8, invalidateOnRefresh: true,
+      trigger: ".pw-stage", start: "top top", end: () => `+=${innerHeight * 1.8}`, pin: true, scrub: 0.8, invalidateOnRefresh: true,
       animation: gsap.fromTo(ring, { rotation: 0 }, { rotation: -360 * (n - 1) / n, ease: "none", onUpdate: () => gsap.set(discs, { rotation: -gsap.getProperty(ring, "rotation") }) }),
       onUpdate: (self) => show(Math.round(self.progress * (n - 1))),
     });
     const step = (dir) => {
       const i = Math.max(0, Math.min(n - 1, cur + dir));
-      goTo(st.start + (st.end - st.start) * (i / (n - 1)) + 2);
+      goTo(st.start + (st.end - st.start) * (i / (n - 1)));
     };
-    document.querySelector("[data-pw-prev]").addEventListener("click", () => step(-1));
-    document.querySelector("[data-pw-next]").addEventListener("click", () => step(1));
+    const onPrev = () => step(-1);
+    const onNext = () => step(1);
+    prevBtn.addEventListener("click", onPrev);
+    nextBtn.addEventListener("click", onNext);
     gsap.to(".pw-cue", { opacity: 0, scrollTrigger: { trigger: ".pw-stage", start: "top top", end: "+=200", scrub: true } });
-  }
+    return () => {
+      removeEventListener("resize", place);
+      prevBtn.removeEventListener("click", onPrev);
+      nextBtn.removeEventListener("click", onNext);
+      document.documentElement.classList.remove("ring-active");
+      discs.forEach(d => { d.classList.remove("is-on"); d.removeAttribute("aria-current"); });
+      prevBtn.disabled = false; nextBtn.disabled = false;
+    };
+  });
 
   /* Project list rows slide in */
-  ScrollTrigger.batch(".pw-row, .sv-row", { start: "top 92%", onEnter: (els) => gsap.from(els, { y: 24, opacity: 0, stagger: 0.06, duration: 0.8, ease: "power3.out" }) });
+  ScrollTrigger.batch(".pw-row, .sv-row", { start: "top 96%", once: true, onEnter: (els) => gsap.from(els, { y: 24, opacity: 0, stagger: 0.06, duration: 0.8, ease: "power3.out" }) });
 
   /* Footer background: the mirrored ribbons change shape slowly while the footer is on screen (GSAP MorphSVG) */
   const ribs = document.querySelectorAll(".rib-l");

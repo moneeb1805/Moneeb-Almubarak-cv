@@ -1,9 +1,8 @@
 /* Portfolio motion and interactions. Libraries: GSAP with ScrollTrigger, SplitText and Flip (gsap.com), Lenis (darkroom.engineering). */
 (() => {
   const root = document.documentElement;
-  const forceMotion = /[?&]motion=1/.test(location.search);
-  if (forceMotion) root.classList.add("force-motion");
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches && !forceMotion;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = matchMedia("(hover: hover) and (pointer: fine)");
   const hasGsap = !!window.gsap && typeof window.ScrollTrigger === "function";
   const desktop = window.matchMedia("(min-width: 861px)");
   if (hasGsap) gsap.registerPlugin(...[window.ScrollTrigger, window.SplitText, window.Flip, window.MorphSVGPlugin].filter(Boolean));
@@ -20,13 +19,13 @@
     window.lenis = lenis;
   }
   const goTo = (target) => {
-    if (lenis) lenis.scrollTo(target, { offset: -70 });
+    if (lenis) lenis.scrollTo(target, { offset: -(bar?.offsetHeight || 72) - 12 });
     else target.scrollIntoView({ behavior: still ? "auto" : "smooth" });
   };
 
   /* ---------- Top bar and menu ---------- */
   const bar = document.querySelector(".topbar");
-  const onScroll = () => bar.classList.toggle("is-solid", window.scrollY > 40);
+  const onScroll = () => bar?.classList.toggle("is-solid", window.scrollY > 40);
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
@@ -46,10 +45,12 @@
   document.querySelectorAll('a[href^="#"]').forEach((a) => {
     a.addEventListener("click", (e) => {
       const id = a.getAttribute("href");
-      const target = id.length > 1 && document.querySelector(id);
+      const target = id.length > 1 && document.getElementById(id.slice(1));
       if (!target) return;
       e.preventDefault();
       goTo(target);
+      if (id !== location.hash) history.pushState(null, "", id);
+      if (a.classList.contains("skip")) { target.setAttribute("tabindex", "-1"); target.focus({ preventScroll: true }); }
     });
   });
 
@@ -58,6 +59,7 @@
   if (book) {
     const f = book.elements;
     const note = book.querySelector(".book-note");
+    note.setAttribute("role", "status");
     const pad = (n) => String(n).padStart(2, "0");
     const t = new Date();
     f.day.min = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
@@ -71,8 +73,10 @@
       let ok = true;
       [f.name, f.contact].forEach((el) => {
         const v = el.value.trim();
-        const bad = !v || (el === f.contact && !/@|\d{7,}/.test(v.replace(/[\s()+-]/g, "")));
-        el.toggleAttribute("aria-invalid", bad);
+        const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const phone = /^\+?[\d\s().-]+$/;
+        const bad = !v || (el === f.contact && !(email.test(v) || (phone.test(v) && v.replace(/\D/g, "").length >= 7 && v.replace(/\D/g, "").length <= 15)));
+        if (bad) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
         let err = el.parentElement.querySelector(".field-err");
         if (bad && !err) { err = document.createElement("span"); err.className = "field-err"; err.id = `${el.name}-err`; el.parentElement.append(err); el.setAttribute("aria-describedby", err.id); }
         if (err) err.textContent = bad ? (el === f.name ? "Add your name so I know who to reply to." : "Add an email or a phone number I can reply to.") : "";
@@ -99,6 +103,8 @@
           body: JSON.stringify({ _subject: `Call request from ${d.name}`, _template: "table", _captcha: "false", ...d }),
         });
         if (!r.ok) throw new Error(String(r.status));
+        const result = await r.json();
+        if (result.success !== true && result.success !== "true") throw new Error("Form submission was not confirmed");
         book.reset();
         try { sessionStorage.removeItem("mm-book"); } catch (e) {}
         say("Thanks, your request is sent. I'll reply soon to confirm the time.", "is-ok");
@@ -135,15 +141,24 @@
     svcs.forEach((s) => {
       const on = s === el;
       s.classList.toggle("is-open", on);
-      s.querySelector(".svc-tab").setAttribute("aria-expanded", String(on));
+      s.querySelector(".svc-tab").setAttribute("aria-expanded", String(!desktop.matches || on));
     });
     if (!was && playAi && el.querySelector("[data-ai-type]")) playAi();
+    syncServices();
   };
   svcs.forEach((s) => {
     const tab = s.querySelector(".svc-tab");
     tab.addEventListener("click", () => openSvc(s));
-    tab.addEventListener("mouseenter", () => { if (desktop.matches) openSvc(s); });
+    tab.addEventListener("mouseenter", () => { if (desktop.matches && fine.matches) openSvc(s); });
   });
+
+  const syncServices = () => svcs.forEach(s => {
+    const tab = s.querySelector(".svc-tab");
+    tab.setAttribute("aria-expanded", String(!desktop.matches || s.classList.contains("is-open")));
+    tab.tabIndex = desktop.matches && !s.classList.contains("is-open") ? 0 : -1;
+  });
+  desktop.addEventListener("change", syncServices);
+  syncServices();
 
   /* ---------- Contact dropdown ---------- */
   const cBtn = document.querySelector(".contact-wrap .topnav-cta");
@@ -216,7 +231,7 @@
 
   /* ---------- Footer wave word ---------- */
   const wave = document.querySelector("[data-wave]:not([data-words])");
-  if (wave && window.SplitText) {
+  if (wave && window.SplitText && !still) {
     wave.setAttribute("aria-label", wave.textContent.trim());
     SplitText.create(wave, { type: "chars", charsClass: "ch", aria: "none" });
   }
@@ -232,8 +247,9 @@
     sum.addEventListener("click", (e) => {
       if (still || !hasGsap) { if (!d.open) faqs.forEach((o) => { if (o !== d) o.open = false; }); return; }
       e.preventDefault();
+      gsap.killTweensOf(body);
       if (d.open) { gsap.to(body, { height: 0, opacity: 0, duration: 0.35, ease: "power2.inOut", onComplete: () => { d.open = false; gsap.set(body, { clearProps: "all" }); } }); return; }
-      faqs.forEach((o) => { if (o !== d && o.open) { const p = o.querySelector("p"); gsap.to(p, { height: 0, opacity: 0, duration: 0.35, ease: "power2.inOut", onComplete: () => { o.open = false; gsap.set(p, { clearProps: "all" }); } }); } });
+      faqs.forEach((o) => { if (o !== d && o.open) { const p = o.querySelector("p"); gsap.killTweensOf(p); gsap.to(p, { height: 0, opacity: 0, duration: 0.35, ease: "power2.inOut", onComplete: () => { o.open = false; gsap.set(p, { clearProps: "all" }); } }); } });
       d.open = true;
       gsap.from(body, { height: 0, opacity: 0, duration: 0.5, ease: "expo.out", clearProps: "all" });
     });
@@ -242,7 +258,8 @@
   /* ---------- Copy phone ---------- */
   const toast = document.querySelector(".toast");
   document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(b.dataset.copy); } catch (e) { return; }
+    try { await navigator.clipboard.writeText(b.dataset.copy); } catch (e) { if (toast) { toast.textContent = "Clipboard unavailable"; toast.classList.add("is-on"); setTimeout(() => toast.classList.remove("is-on"), 1800); } return; }
+    if (!toast) return;
     toast.textContent = b.dataset.copy.includes("@") ? "Email copied" : "Number copied";
     toast.classList.add("is-on");
     setTimeout(() => toast.classList.remove("is-on"), 1800);
@@ -308,9 +325,9 @@
 
   /* Hero entrance: the headline lines rise, then the buttons and tiles */
   const tl = gsap.timeline({ defaults: { ease: "expo.out" }, paused: true });
-  tl.from(".hero-title .ln > *", { yPercent: 110, filter: "blur(14px)", duration: 1.4, stagger: 0.1, clearProps: "filter" }, 0)
+  tl.from(".hero-title .ln > *", { yPercent: 110, filter: "blur(14px)", duration: 0.85, stagger: 0.075, clearProps: "filter" }, 0)
     .from(".hero-name, .hero-actions", { y: 18, opacity: 0, duration: 1, stagger: 0.06 }, 0.2)
-    .from(".tile", { y: 90, opacity: 0, duration: 1.3, stagger: 0.08 }, 0.25);
+    .from(".tile", { y: 90, opacity: 0, duration: 0.8, stagger: 0.055 }, 0.25);
 
   /* Loader: the name is brushed in as the page really loads (fonts, then everything else),
      then it flies into its place in the hero with GSAP Flip */
@@ -330,7 +347,7 @@
     chase();
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => step(55));
     const loaded = new Promise((r) => (document.readyState === "complete" ? r() : window.addEventListener("load", r, { once: true })));
-    const capped = new Promise((r) => setTimeout(r, 3200));
+    const capped = new Promise((r) => setTimeout(r, 1800));
     Promise.race([loaded, capped]).then(() => step(100));
     function finish() {
       const done = () => { endLoader(); gsap.set([loader, name], { clearProps: "all" }); if (wm) gsap.set(wm, { opacity: 1 }); };
@@ -342,9 +359,9 @@
           gsap.set(wm, { opacity: 0 });
           gsap.timeline({ onComplete: done })
             .to(n, { opacity: 0, duration: 0.25 }, 0)
-            .add(Flip.fit(name, wm, { duration: 1.1, ease: "expo.inOut", scale: true }), 0.1)
-            .to(loader, { backgroundColor: "rgba(244, 247, 252, 0)", duration: 0.8, ease: "power2.inOut" }, 0.35)
-            .add(() => tl.play(), 0.7);
+            .add(Flip.fit(name, wm, { duration: 0.65, ease: "expo.inOut", scale: true }), 0.1)
+            .to(loader, { backgroundColor: "rgba(244, 247, 252, 0)", duration: 0.55, ease: "power2.inOut" }, 0.2)
+            .add(() => tl.play(), 0.38);
           flew = true;
         } catch (err) { gsap.set(wm, { opacity: 1 }); }
       }
@@ -363,11 +380,12 @@
 
   /* Cursor: a dot that follows the mouse and grows over links */
   const cursor = document.querySelector(".cursor");
-  if (cursor && window.matchMedia("(pointer: fine)").matches) {
+  if (cursor && fine.matches) {
     const qx = gsap.quickTo(cursor, "x", { duration: 0.35, ease: "power3" });
     const qy = gsap.quickTo(cursor, "y", { duration: 0.35, ease: "power3" });
     window.addEventListener("mousemove", (e) => { root.classList.add("has-cursor"); qx(e.clientX); qy(e.clientY); }, { passive: true });
     document.addEventListener("mouseleave", () => root.classList.remove("has-cursor"));
+    window.addEventListener("blur", () => root.classList.remove("has-cursor"));
     document.addEventListener("mouseover", (e) => cursor.classList.toggle("is-big", !!e.target.closest("a, button, summary, select, input, textarea")));
   }
 
@@ -376,7 +394,7 @@
 
   /* Everything else rises from below as it enters */
   gsap.utils.toArray("[data-reveal]").forEach((el) => {
-    gsap.from(el, { y: 70, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 88%" } });
+    gsap.from(el, { y: 28, opacity: 0, duration: 0.65, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 94%", once: true } });
   });
 
   /* Arabic signature: written in from right to left, like a pen */
@@ -387,7 +405,7 @@
 
   /* Big circle: pinned, turns and grows with the scroll, the word in the middle flips */
   const orbitEl = document.querySelector(".orbit");
-  if (orbitEl) {
+  if (orbitEl && desktop.matches) {
     const oWords = ["Websites", "ERP", "AI agents", "Brands", "Ads", "SEO"];
     const oSpan = orbitEl.querySelector(".orbit-word span");
     let oNow = 0;
@@ -407,12 +425,12 @@
 
   /* Rotating word in the headline */
   const rot = document.querySelector(".rot");
-  if (rot) {
+  if (rot && desktop.matches) {
     const words = rot.dataset.rotEn.split("|");
     const w = rot.querySelector(".rot-w");
     let k = 0;
     setInterval(() => {
-      if (document.hidden) return;
+      if (!desktop.matches || document.hidden || !ScrollTrigger.isInViewport(rot)) return;
       k = (k + 1) % words.length;
       gsap.to(w, { rotationX: 90, yPercent: -30, opacity: 0, duration: 0.35, ease: "power2.in", onComplete: () => {
         w.textContent = words[k];
@@ -432,7 +450,7 @@
   ScrollTrigger.create({
     trigger: ".work", start: "top bottom", end: "bottom top",
     onUpdate: (self) => {
-      const boost = Math.min(4, 1 + Math.abs(self.getVelocity()) / 900);
+      const boost = Math.min(1.8, 1 + Math.abs(self.getVelocity()) / 2200);
       tracks.forEach((t) => t.getAnimations().forEach((a) => { a.playbackRate = boost; }));
     },
   });
@@ -443,13 +461,6 @@
   svcMM.add("(min-width: 861px)", () => {
     gsap.from(".svc", { yPercent: 18, opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: ".services", start: "top 80%" } });
   });
-  /* Phone: each service card shrinks back as the next one slides over it */
-  svcMM.add("(max-width: 860px)", () => {
-    svcs.slice(0, -1).forEach((s, k) => {
-      gsap.to(s.querySelector(".svc-visual"), { scale: 0.82, opacity: 0.4, transformOrigin: "50% 0%", ease: "none", scrollTrigger: { trigger: svcs[k + 1], start: "top bottom", end: "top 30%", scrub: true } });
-    });
-  });
-
   /* Process: pinned on desktop, each slice of scroll shows one step */
   const mm = gsap.matchMedia();
   mm.add("(min-width: 861px)", () => {
@@ -470,7 +481,7 @@
 
   /* Flip cards turn on their own every few seconds */
   let fi = 0;
-  if (folds.length) setInterval(() => { if (!document.hidden) fold(folds[fi++ % folds.length]); }, 2200);
+  if (folds.length) setInterval(() => { if (!document.hidden && ScrollTrigger.isInViewport(folds[0].el)) fold(folds[fi++ % folds.length]); }, 2200);
 
   /* Footer: the three lines rise out of their masks, then "together" drifts down as you keep scrolling */
   gsap.from(".fb-line > *", { yPercent: 110, duration: 1.2, ease: "expo.out", stagger: 0.12, scrollTrigger: { trigger: ".footer", start: "top 80%" } });
